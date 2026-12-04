@@ -2208,9 +2208,10 @@
     
     function buildAdvanceWhatsAppAlertUrl(o) {
       const msg =
-        `🔔 *নতুন অ্যাডভান্স / অর্ডার রিকোয়েস্ট (${siteSettings.brandName})*\n` +
+        `🔔 *নতুন অ্যাডভান্স / অর্ডার কনফার্ম (${siteSettings.brandName})*\n` +
         `━━━━━━━━━━━━━━━━━━━━\n` +
         `📌 *Order ID:* ${o.id}\n` +
+        `📅 *তারিখ ও সময়:* ${o.date} ${o.createdAt || ''}\n` +
         `👤 *কাস্টমার:* ${o.name}\n` +
         `📞 *মোবাইল:* ${o.phone}\n` +
         `🎬 *প্যাকেজ:* ${o.pkgName} (${o.pkgPrice}৳)\n` +
@@ -2231,19 +2232,29 @@
     function triggerInstantAdvanceNotification(orderData) {
       const waAlertUrl = buildAdvanceWhatsAppAlertUrl(orderData);
       window._latestAdvanceWaUrl = waAlertUrl;
-      // Non-blocking background WhatsApp notification open so dashboard & UI update with 0s delay
-      try {
-        const popup = window.open(waAlertUrl, "_blank", "noopener,noreferrer");
-        if (!popup) {
-          const a = document.createElement("a");
-          a.href = waAlertUrl;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-        }
-      } catch (err) {}
+
+      // Update floating or modal WhatsApp alert link immediately
+      const waBtn = document.getElementById("sendInvWhatsAppBtn");
+      if (waBtn) {
+        waBtn.href = waAlertUrl;
+        waBtn.innerText = "📲 WhatsApp-এ অটো মেসেজ পাঠান";
+      }
+
+      // Attempt immediate background open/trigger without blocking UI or dashboard update
+      setTimeout(() => {
+        try {
+          const w = window.open(waAlertUrl, "_blank", "noopener,noreferrer");
+          if (!w) {
+            const link = document.createElement("a");
+            link.href = waAlertUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+          }
+        } catch (err) {}
+      }, 10);
     }
 
     async function submitOrder(e) {
@@ -2714,7 +2725,14 @@
       await pushCloudData({ orders: cachedAdminOrders });
       showToastBadge(`অর্ডার ${id} অ্যাপ্রুভ হয়েছে ও ইনভয়েস চালু হয়েছে!`);
       const approvedOrd = cachedAdminOrders.find(o => o.id === id);
-      if (approvedOrd) showInvoice(approvedOrd);
+      if (approvedOrd) {
+        showInvoice(approvedOrd);
+        const waBtn = document.getElementById("sendInvWhatsAppBtn");
+        if (waBtn) {
+          waBtn.href = buildWhatsAppInvoiceUrl(approvedOrd);
+          waBtn.innerText = "📲 সরাসরি WhatsApp-এ ইনভয়েস পাঠান";
+        }
+      }
     }
 
     async function editOrderField(id, field, val) {
