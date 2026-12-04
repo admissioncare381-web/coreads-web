@@ -16,6 +16,8 @@
       --blue: #155799;
       --orange: #F37021;
       --orange-hover: #D95B10;
+      --wa-green: #25D366;
+      --wa-green-hover: #1EBE5D;
       --bg: #F4F7FB;
       --card: #FFFFFF;
       --text: #1E293B;
@@ -41,25 +43,25 @@
 
     /* ==================== KEYFRAME POP-UP & SLIDE ANIMATIONS ==================== */
     @keyframes pagePopIn {
-      0% { opacity: 0; transform: translateY(28px) scale(0.95); }
-      65% { opacity: 1; transform: translateY(-3px) scale(1.006); }
+      0% { opacity: 0; transform: translateY(26px) scale(0.96); }
+      65% { opacity: 1; transform: translateY(-2px) scale(1.005); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     @keyframes cardPopUp {
-      0% { opacity: 0; transform: translateY(20px) scale(0.93); }
-      70% { opacity: 1; transform: translateY(-2px) scale(1.01); }
+      0% { opacity: 0; transform: translateY(18px) scale(0.94); }
+      70% { opacity: 1; transform: translateY(-2px) scale(1.008); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     @keyframes slidePopIn {
-      0% { opacity: 0; transform: scale(0.94) translateY(16px); }
-      65% { opacity: 1; transform: scale(1.01) translateY(-2px); }
+      0% { opacity: 0; transform: scale(0.95) translateY(14px); }
+      65% { opacity: 1; transform: scale(1.008) translateY(-2px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     @keyframes modalPopIn {
-      0% { opacity: 0; transform: translateY(30px) scale(0.88); }
+      0% { opacity: 0; transform: translateY(28px) scale(0.9); }
       70% { opacity: 1; transform: translateY(-3px) scale(1.01); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
@@ -77,7 +79,7 @@
     /* Page / Section Pop-up Class */
     .page-view {
       opacity: 0;
-      transform: translateY(22px) scale(0.97);
+      transform: translateY(20px) scale(0.97);
       transition: opacity 0.5s var(--spring), transform 0.5s var(--spring);
       will-change: transform, opacity;
     }
@@ -89,98 +91,104 @@
       animation: pagePopIn 0.55s var(--bounce) forwards !important;
     }
 
-    /* Navbar */
+    /* ==================== TOP HEADER (ALL OPTIONS VISIBLE ON ALL DEVICES) ==================== */
     header {
-      background: rgba(11, 29, 54, 0.97);
+      background: rgba(11, 29, 54, 0.98);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       color: #fff;
       position: sticky;
       top: 0;
       z-index: 1000;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      box-shadow: 0 4px 20px rgba(11, 29, 54, 0.18);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 4px 20px rgba(11, 29, 54, 0.22);
       width: 100%;
     }
     .nav-container {
       max-width: 1200px;
       margin: auto;
-      padding: 9px 16px;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       text-decoration: none;
       color: #fff;
       transition: transform 0.25s var(--bounce);
-      min-width: 0;
+      flex-shrink: 0;
     }
     .brand:active { transform: scale(0.95); }
     .brand img {
-      height: 42px;
+      height: 40px;
       width: auto;
-      border-radius: 10px;
+      border-radius: 9px;
       background: #fff;
-      padding: 3px 6px;
+      padding: 2px 5px;
       object-fit: contain;
       flex-shrink: 0;
     }
-    .brand-text { min-width: 0; }
     .brand-text h1 {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.22rem;
+      font-size: 1.18rem;
       font-weight: 800;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       line-height: 1.1;
       white-space: nowrap;
     }
     .brand-text span {
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       color: var(--orange);
       font-weight: 700;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
       display: block;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
     nav {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
       flex-wrap: wrap;
     }
     nav a {
       color: #E2E8F0;
       text-decoration: none;
-      font-weight: 600;
-      font-size: 0.9rem;
+      font-weight: 700;
+      font-size: 0.88rem;
       padding: 6px 10px;
       border-radius: 8px;
-      transition: all 0.25s var(--spring);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.25s var(--bounce);
       white-space: nowrap;
     }
     nav a:hover, nav a.active-link {
       color: #fff;
-      background: rgba(255,255,255,0.12);
+      background: rgba(255, 255, 255, 0.16);
       transform: translateY(-1px);
     }
     nav a:active { transform: scale(0.93); }
-    .btn-nav {
-      background: var(--orange);
+
+    /* Official WhatsApp Green Color Button in Header */
+    .btn-nav-wa {
+      background: var(--wa-green) !important;
       color: #fff !important;
-      padding: 7px 14px;
+      border: 1px solid #20BD5A !important;
+      padding: 6px 13px !important;
       border-radius: 8px;
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(243, 112, 33, 0.35);
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
-    .btn-nav:hover { background: var(--orange-hover) !important; }
+    .btn-nav-wa:hover { background: var(--wa-green-hover) !important; }
 
     /* Mobile Bottom App Navigation Bar */
     .mobile-bottom-nav {
@@ -238,10 +246,10 @@
     }
     .hero-slide {
       display: none;
-      padding: 46px 18px 54px;
+      padding: 44px 18px 52px;
       text-align: center;
       position: relative;
-      min-height: 330px;
+      min-height: 315px;
       align-items: center;
       justify-content: center;
     }
@@ -271,27 +279,27 @@
       color: #FFB07C;
       padding: 5px 15px;
       border-radius: 50px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 700;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .hero-slide h2 {
-      font-size: clamp(1.5rem, 4.2vw, 2.65rem);
+      font-size: clamp(1.42rem, 4.2vw, 2.6rem);
       font-weight: 800;
       line-height: 1.25;
       margin-bottom: 12px;
     }
     .hero-slide h2 span { color: var(--orange); }
     .hero-slide p {
-      font-size: 1rem;
+      font-size: 0.98rem;
       color: #E2E8F0;
       max-width: 700px;
-      margin: 0 auto 22px;
+      margin: 0 auto 20px;
     }
     .hero-actions {
       display: flex;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -304,10 +312,10 @@
       backdrop-filter: blur(6px);
       color: #fff;
       border: 1px solid rgba(255,255,255,0.25);
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 800;
       cursor: pointer;
       z-index: 10;
@@ -318,12 +326,12 @@
     }
     .slider-arrow:hover { background: var(--orange); border-color: var(--orange); transform: translateY(-50%) scale(1.1); }
     .slider-arrow:active { transform: translateY(-50%) scale(0.92); }
-    .slider-arrow.prev { left: 14px; }
-    .slider-arrow.next { right: 14px; }
+    .slider-arrow.prev { left: 12px; }
+    .slider-arrow.next { right: 12px; }
 
     .slider-dots {
       position: absolute;
-      bottom: 16px;
+      bottom: 14px;
       left: 0;
       right: 0;
       display: flex;
@@ -354,7 +362,7 @@
       padding: 11px 20px;
       border-radius: 12px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       text-decoration: none;
       border: none;
       cursor: pointer;
@@ -378,59 +386,48 @@
     .btn-outline:hover { background: rgba(255,255,255,0.24); }
     .btn-dark { background: var(--navy); color: #fff; }
     .btn-dark:hover { background: var(--navy-light); }
-    .btn-wa { background: #16A34A; color: #fff; }
-    .btn-wa:hover { background: #15803D; }
+    .btn-wa { background: var(--wa-green); color: #fff; }
+    .btn-wa:hover { background: var(--wa-green-hover); }
 
     /* Sections */
     .section {
       max-width: 1200px;
       margin: auto;
-      padding: 40px 16px;
+      padding: 36px 14px;
       scroll-margin-top: 64px;
     }
     .section-title {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
     .section-title h3 {
-      font-size: clamp(1.4rem, 3.4vw, 1.88rem);
+      font-size: clamp(1.32rem, 3.4vw, 1.85rem);
       color: var(--navy);
       font-weight: 800;
       margin-bottom: 6px;
     }
     .section-title p {
       color: var(--muted);
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       max-width: 680px;
       margin: auto;
     }
 
-    /* Slider Helper Hint on Mobile */
-    .slide-hint {
-      display: none;
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--orange);
-      margin-bottom: 10px;
-      animation: floatPulse 2.5s ease-in-out infinite;
-    }
-
-    /* ==================== COMPACT HORIZONTAL / RESPONSIVE PACKAGES ==================== */
+    /* ==================== PACKAGES GRID (2 SIDE-BY-SIDE ON MOBILE, ZERO CUT-OFF) ==================== */
     .packages-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
+      gap: 14px;
       align-items: stretch;
     }
-    @media (max-width: 1080px) {
-      .packages-grid { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 1024px) {
+      .packages-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
     }
     .pkg-card {
       background: var(--card);
       border: 1.5px solid var(--border);
       border-radius: 16px;
-      padding: 18px 16px;
+      padding: 16px 14px;
       box-shadow: 0 6px 20px rgba(11, 29, 54, 0.05);
       display: flex;
       flex-direction: column;
@@ -438,6 +435,7 @@
       position: relative;
       transition: transform 0.3s var(--bounce), border-color 0.25s, box-shadow 0.3s;
       animation: cardPopUp 0.5s var(--spring) backwards;
+      min-width: 0;
     }
     .pkg-card:nth-child(1) { animation-delay: 0.05s; }
     .pkg-card:nth-child(2) { animation-delay: 0.12s; }
@@ -454,86 +452,78 @@
     }
     .popular-tag {
       position: absolute;
-      top: 10px;
-      right: 12px;
+      top: 9px;
+      right: 9px;
       background: var(--orange);
       color: #fff;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 2px 10px;
+      padding: 2px 8px;
       border-radius: 20px;
       box-shadow: 0 3px 8px rgba(243, 112, 33, 0.3);
     }
-    .pkg-header-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
     .pkg-name {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.08rem;
+      font-size: 1.02rem;
       font-weight: 800;
       color: var(--navy);
+      padding-right: 52px;
+      line-height: 1.25;
     }
     .pkg-duration {
       display: inline-block;
       background: #EFF6FF;
       color: var(--blue);
       font-weight: 700;
-      font-size: 0.8rem;
-      padding: 2px 8px;
+      font-size: 0.78rem;
+      padding: 2px 7px;
       border-radius: 6px;
-      margin-bottom: 8px;
+      margin: 6px 0 8px;
     }
     .pkg-price {
-      font-size: 1.72rem;
+      font-size: 1.62rem;
       font-weight: 800;
       color: var(--orange);
       line-height: 1.1;
       margin-bottom: 10px;
     }
-    .pkg-price small { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .pkg-price small { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
 
-    /* Compact 2-column or tight list so package cards are NOT tall */
     .pkg-features {
       list-style: none;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .pkg-features li {
-      padding: 3.5px 0;
-      font-size: 0.86rem;
+      padding: 3px 0;
+      font-size: 0.83rem;
       display: flex;
       align-items: flex-start;
-      gap: 6px;
+      gap: 5px;
       border-bottom: 1px dashed #F1F5F9;
       line-height: 1.35;
     }
-    .pkg-features li::before { content: "✔"; color: var(--success); font-weight: 800; font-size: 0.82rem; }
+    .pkg-features li::before { content: "✔"; color: var(--success); font-weight: 800; font-size: 0.78rem; flex-shrink: 0; }
 
     .pkg-boost-pill {
       background: #FFF7ED;
       border: 1px solid #FDBA74;
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 5px 8px;
       margin-bottom: 10px;
-      font-size: 0.8rem;
+      font-size: 0.77rem;
       color: #9A3412;
       font-weight: 700;
       text-align: center;
     }
 
-    /* Side-by-side compact action buttons inside package card */
     .pkg-btn-row {
       display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 7px;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
     }
     .pkg-btn-row .btn {
-      padding: 9px 10px;
-      font-size: 0.83rem;
+      padding: 8px 6px;
+      font-size: 0.8rem;
       border-radius: 9px;
       width: 100%;
     }
@@ -548,19 +538,19 @@
       margin-top: 18px;
       background: var(--navy);
       color: #fff;
-      padding: 13px 18px;
+      padding: 13px 16px;
       border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
     }
     .coupon-code {
       background: var(--orange);
       color: #fff;
-      padding: 5px 13px;
+      padding: 5px 12px;
       border-radius: 8px;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 800;
@@ -585,10 +575,10 @@
     .demo-showcase-card {
       background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
       border: 2px solid var(--border);
-      border-radius: 20px;
-      padding: 24px 18px;
+      border-radius: 18px;
+      padding: 20px 14px;
       text-align: center;
-      box-shadow: 0 12px 30px rgba(11, 29, 54, 0.06);
+      box-shadow: 0 10px 28px rgba(11, 29, 54, 0.06);
       position: relative;
       overflow: hidden;
       animation: cardPopUp 0.55s var(--bounce) backwards;
@@ -603,60 +593,63 @@
       animation: shimmerGlow 4s linear infinite;
     }
 
+    /* 2-Column Clean Grid on Mobile for Category Cards (Zero horizontal cut-off!) */
     .category-slide-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
       gap: 12px;
-      margin-top: 16px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
     .cat-tile {
       background: #fff;
       border: 1.5px solid var(--border);
-      border-radius: 15px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 13px 12px;
       text-align: left;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 7px;
       transition: transform 0.3s var(--bounce), border-color 0.25s, box-shadow 0.3s;
       animation: cardPopUp 0.45s var(--spring) backwards;
+      min-width: 0;
     }
     .cat-tile:hover {
-      transform: translateY(-4px) scale(1.02);
+      transform: translateY(-3px) scale(1.02);
       border-color: var(--orange);
-      box-shadow: 0 12px 24px rgba(11, 29, 54, 0.08);
+      box-shadow: 0 10px 22px rgba(11, 29, 54, 0.08);
     }
     .cat-tile:active { transform: scale(0.95); }
     .cat-tile-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
     .cat-tile-badge {
       background: #FFF7ED;
       color: var(--orange);
       border: 1px solid #FDBA74;
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 50px;
+      white-space: nowrap;
     }
     .cat-tile-title {
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.94rem;
       color: var(--navy);
+      line-height: 1.25;
     }
     .cat-tile-cta {
-      font-size: 0.83rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--blue);
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .btn-all-videos-hero {
@@ -664,7 +657,7 @@
       color: #fff;
       padding: 14px 26px;
       border-radius: 14px;
-      font-size: 1.04rem;
+      font-size: 1.02rem;
       font-weight: 800;
       box-shadow: 0 10px 26px rgba(11, 29, 54, 0.24);
       border: 2px solid rgba(255,255,255,0.15);
@@ -679,16 +672,16 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       margin-bottom: 18px;
     }
     .filter-btn {
       background: #F8FAFC;
       border: 1.5px solid var(--border);
       color: var(--navy);
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 50px;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.25s var(--bounce);
@@ -705,14 +698,14 @@
     .filter-btn:active { transform: scale(0.92); }
     .demo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 12px;
     }
     .demo-card {
       background: #F8FAFC;
       border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 15px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -727,17 +720,17 @@
       box-shadow: 0 12px 26px rgba(11,29,54,0.08);
     }
     .demo-cat {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 800;
       color: var(--orange);
       text-transform: uppercase;
       margin-bottom: 5px;
     }
     .demo-title {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: var(--navy);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .demo-link {
       display: inline-flex;
@@ -747,10 +740,10 @@
       background: var(--navy);
       color: #fff;
       text-decoration: none;
-      padding: 10px 14px;
+      padding: 9px 14px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       transition: all 0.25s var(--bounce);
     }
     .demo-link:hover { background: var(--orange); color: #fff; }
@@ -764,29 +757,33 @@
       border: none;
       border-radius: 6px;
       padding: 4px 9px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* ==================== CUSTOMER REVIEWS SLIDER & GRID ==================== */
+    /* ==================== CUSTOMER REVIEWS (2 SIDE-BY-SIDE ON MOBILE, ZERO CUT-OFF) ==================== */
     .reviews-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 960px) {
+      .reviews-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
     }
     .review-card {
       background: #fff;
       border: 1.5px solid var(--border);
       border-radius: 16px;
-      padding: 18px;
+      padding: 15px 13px;
       box-shadow: 0 6px 20px rgba(11, 29, 54, 0.04);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       transition: transform 0.3s var(--bounce), border-color 0.25s, box-shadow 0.3s;
       animation: cardPopUp 0.5s var(--spring) backwards;
+      min-width: 0;
     }
     .review-card:hover {
       transform: translateY(-4px) scale(1.012);
@@ -795,24 +792,26 @@
     }
     .review-top {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .reviewer-info {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
     }
     .reviewer-avatar {
-      width: 42px;
-      height: 42px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--navy), var(--blue));
       color: #fff;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.88rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -821,24 +820,24 @@
     .reviewer-name {
       font-weight: 800;
       color: var(--navy);
-      font-size: 0.98rem;
+      font-size: 0.92rem;
       line-height: 1.2;
     }
     .reviewer-biz {
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       color: var(--muted);
       font-weight: 600;
     }
     .review-stars {
       color: #F59E0B;
-      font-size: 0.92rem;
-      letter-spacing: 1px;
+      font-size: 0.82rem;
+      letter-spacing: 0.5px;
       white-space: nowrap;
     }
     .review-text {
-      font-size: 0.92rem;
+      font-size: 0.85rem;
       color: #334155;
-      line-height: 1.55;
+      line-height: 1.48;
       font-style: italic;
     }
     .review-badge {
@@ -846,83 +845,144 @@
       background: #ECFDF5;
       color: var(--success);
       border: 1px solid #A7F3D0;
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 50px;
       align-self: flex-start;
     }
 
-    /* Order & Interactive Payment Method Cards */
+    /* ==================== COLLAPSIBLE PAYMENT METHOD DROPDOWN BOX ==================== */
     .order-wrapper {
       display: grid;
       grid-template-columns: 1fr 1.25fr;
-      gap: 22px;
+      gap: 20px;
       align-items: start;
     }
     .box-card {
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 22px 18px;
+      padding: 20px 16px;
       box-shadow: 0 8px 24px rgba(11,29,54,0.05);
       min-width: 0;
     }
 
-    .pay-selector-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .pay-option-card {
-      border: 2px solid var(--border);
-      border-radius: 13px;
-      padding: 11px 13px;
+    /* Interactive Accordion Trigger Button for Payment Methods */
+    .pay-accordion-trigger {
+      width: 100%;
+      background: linear-gradient(135deg, #FFF9F5 0%, #FFF7ED 100%);
+      border: 2px solid var(--orange);
+      border-radius: 14px;
+      padding: 13px 15px;
       cursor: pointer;
-      transition: transform 0.25s var(--bounce), border-color 0.2s, background 0.2s, box-shadow 0.25s;
-      background: #F8FAFC;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      flex-wrap: wrap;
+      text-align: left;
+      font-family: inherit;
+      transition: all 0.25s var(--bounce);
+      box-shadow: 0 6px 16px rgba(243, 112, 33, 0.12);
     }
-    .pay-option-card:hover { border-color: #94A3B8; transform: translateY(-2px); }
-    .pay-option-card:active { transform: scale(0.97); }
-    .pay-option-card.selected {
-      background: #FFF9F5;
-      border-color: var(--orange);
-      transform: scale(1.012);
-      box-shadow: 0 8px 18px rgba(243, 112, 33, 0.14);
+    .pay-accordion-trigger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(243, 112, 33, 0.18);
     }
-    .pay-option-left {
+    .pay-accordion-trigger:active { transform: scale(0.97); }
+    .pay-acc-left {
       display: flex;
       align-items: center;
       gap: 11px;
       min-width: 0;
     }
-    .pay-option-left img {
-      height: 34px;
-      width: 58px;
+    .pay-acc-left img {
+      height: 32px;
+      width: 54px;
       object-fit: contain;
       background: #fff;
-      padding: 3px 6px;
+      padding: 2px 5px;
       border-radius: 8px;
+      border: 1px solid #FDBA74;
+      flex-shrink: 0;
+    }
+    .pay-acc-chevron {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--orange);
+      transition: transform 0.35s var(--bounce);
+      flex-shrink: 0;
+    }
+    .pay-accordion-trigger.open .pay-acc-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Collapsible Dropdown Drawer containing bKash, Nagad, Rocket, Upay, Islami Bank */
+    .pay-dropdown-drawer {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 14px;
+      animation: modalPopIn 0.38s var(--bounce) forwards;
+    }
+    .pay-dropdown-drawer.open {
+      display: block;
+    }
+
+    .pay-selector-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+    .pay-option-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: transform 0.25s var(--bounce), border-color 0.2s, background 0.2s, box-shadow 0.25s;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pay-option-card:hover { border-color: #94A3B8; transform: translateY(-1px); }
+    .pay-option-card:active { transform: scale(0.97); }
+    .pay-option-card.selected {
+      background: #FFF9F5;
+      border-color: var(--orange);
+      box-shadow: 0 6px 14px rgba(243, 112, 33, 0.14);
+    }
+    .pay-option-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .pay-option-left img {
+      height: 32px;
+      width: 54px;
+      object-fit: contain;
+      background: #fff;
+      padding: 2px 5px;
+      border-radius: 7px;
       border: 1px solid #E2E8F0;
       flex-shrink: 0;
     }
     .pay-option-title {
       font-weight: 800;
       color: var(--navy);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       line-height: 1.2;
     }
     .pay-option-num {
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 700;
       color: var(--blue);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       word-break: break-all;
     }
     .copy-btn {
@@ -960,7 +1020,6 @@
       font-size: 0.92rem;
       color: var(--navy);
     }
-    /* 16px font-size prevents iOS/Android auto-zoom on input focus */
     .form-group input, .form-group select, .form-group textarea,
     .coupon-row input, .demo-admin-bar input, table input, table select {
       width: 100%;
@@ -1132,7 +1191,7 @@
       max-width: 980px;
       margin: 16px auto;
       border-radius: 20px;
-      padding: 22px 18px;
+      padding: 22px 16px;
       position: relative;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
       animation: modalPopIn 0.45s var(--bounce) forwards;
@@ -1245,25 +1304,26 @@
       object-fit: contain;
     }
 
-    /* Floating WhatsApp */
+    /* Floating WhatsApp Button in Official WhatsApp Green */
     .wa-float {
       position: fixed;
       bottom: 22px;
       right: 18px;
-      background: #25D366;
+      background: var(--wa-green);
       color: #fff;
       padding: 11px 16px;
       border-radius: 50px;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.92rem;
       text-decoration: none;
-      box-shadow: 0 10px 25px rgba(37, 211, 102, 0.38);
+      box-shadow: 0 10px 25px rgba(37, 211, 102, 0.42);
       z-index: 1500;
       display: flex;
       align-items: center;
       gap: 7px;
       animation: floatPulse 3s ease-in-out infinite;
     }
+    .wa-float:hover { background: var(--wa-green-hover); }
     .wa-float:active { transform: scale(0.92); }
 
     footer {
@@ -1274,7 +1334,7 @@
       margin-top: 24px;
     }
 
-    /* ==================== MOBILE RESPONSIVE & SLIDER VIEW ==================== */
+    /* ==================== MOBILE RESPONSIVE VIEW (ZERO CUT-OFF, 2-COL GRID) ==================== */
     @media (max-width: 880px) {
       .order-wrapper { grid-template-columns: 1fr; }
     }
@@ -1282,15 +1342,33 @@
     @media (max-width: 768px) {
       body { padding-bottom: 74px; }
 
-      .nav-container { padding: 8px 12px; }
+      .nav-container {
+        padding: 8px 12px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .brand {
+        justify-content: center;
+      }
       .brand img { height: 36px; }
       .brand-text h1 { font-size: 1.08rem; }
       .brand-text span { font-size: 0.6rem; }
 
-      nav a.hide-mob { display: none; }
-      nav { gap: 6px; }
-      nav a { font-size: 0.82rem; padding: 6px 9px; }
-      .btn-nav { padding: 6px 11px; font-size: 0.82rem; }
+      /* Show ALL header options cleanly on mobile without hiding or cutting off */
+      nav {
+        justify-content: center;
+        gap: 5px;
+        width: 100%;
+      }
+      nav a {
+        font-size: 0.78rem;
+        padding: 5px 8px;
+      }
+      .btn-nav-wa {
+        padding: 5px 10px !important;
+        font-size: 0.78rem !important;
+      }
 
       .mobile-bottom-nav { display: flex; }
 
@@ -1301,91 +1379,81 @@
         font-size: 0.84rem;
       }
 
-      .hero-slide { padding: 34px 14px 48px; min-height: 295px; }
-      .hero-slide p { font-size: 0.92rem; margin-bottom: 18px; }
-      .hero-actions .btn { width: 100%; max-width: 300px; }
-      .slider-arrow { width: 32px; height: 32px; font-size: 0.95rem; }
+      .hero-slide { padding: 32px 14px 46px; min-height: 285px; }
+      .hero-slide p { font-size: 0.9rem; margin-bottom: 18px; }
+      .hero-actions .btn { width: 100%; max-width: 290px; }
+      .slider-arrow { width: 30px; height: 30px; font-size: 0.9rem; }
       .slider-arrow.prev { left: 6px; }
       .slider-arrow.next { right: 6px; }
 
-      .section { padding: 30px 14px; }
-      .section-title { margin-bottom: 18px; }
+      .section { padding: 28px 10px; }
+      .section-title { margin-bottom: 16px; }
 
-      .slide-hint { display: block; }
-
-      /* Mobile Horizontal Smooth Snap Slider for Compact Packages */
+      /* 2 Packages side-by-side in mobile view without any cut-off */
       .packages-grid {
-        display: flex;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        gap: 12px;
-        padding: 4px 4px 14px;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
       }
-      .packages-grid::-webkit-scrollbar { display: none; }
       .pkg-card {
-        flex: 0 0 82%;
-        max-width: 310px;
-        scroll-snap-align: center;
+        padding: 13px 10px;
+        border-radius: 14px;
       }
+      .popular-tag {
+        top: 7px;
+        right: 7px;
+        font-size: 0.62rem;
+        padding: 2px 6px;
+      }
+      .pkg-name { font-size: 0.92rem; padding-right: 42px; }
+      .pkg-duration { font-size: 0.72rem; padding: 2px 6px; margin: 5px 0 6px; }
+      .pkg-price { font-size: 1.38rem; margin-bottom: 8px; }
+      .pkg-price small { font-size: 0.72rem; }
+      .pkg-features li { font-size: 0.76rem; gap: 4px; padding: 2.5px 0; }
+      .pkg-boost-pill { font-size: 0.7rem; padding: 4px 5px; margin-bottom: 8px; }
+      .pkg-btn-row { grid-template-columns: 1fr; gap: 5px; }
+      .pkg-btn-row .btn { padding: 7px 6px; font-size: 0.76rem; }
 
-      /* Mobile Horizontal Smooth Snap Slider for Demo Categories */
+      /* 2 Category cards side-by-side in mobile view without any cut-off */
       .category-slide-grid {
-        display: flex;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        gap: 12px;
-        padding: 4px 4px 14px;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
       }
-      .category-slide-grid::-webkit-scrollbar { display: none; }
-      .cat-tile {
-        flex: 0 0 74%;
-        max-width: 250px;
-        scroll-snap-align: center;
-      }
+      .cat-tile { padding: 11px 10px; }
+      .cat-tile-title { font-size: 0.86rem; }
+      .cat-tile-cta { font-size: 0.74rem; }
 
-      /* Mobile Horizontal Smooth Snap Slider for Customer Reviews */
+      /* 2 Customer Reviews side-by-side in mobile view without any cut-off */
       .reviews-grid {
-        display: flex;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        gap: 12px;
-        padding: 4px 4px 14px;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
       }
-      .reviews-grid::-webkit-scrollbar { display: none; }
-      .review-card {
-        flex: 0 0 84%;
-        max-width: 320px;
-        scroll-snap-align: center;
-      }
+      .review-card { padding: 12px 10px; gap: 8px; }
+      .reviewer-avatar { width: 30px; height: 30px; font-size: 0.78rem; }
+      .reviewer-name { font-size: 0.84rem; }
+      .reviewer-biz { font-size: 0.7rem; }
+      .review-stars { font-size: 0.74rem; }
+      .review-text { font-size: 0.78rem; line-height: 1.42; }
+      .review-badge { font-size: 0.65rem; padding: 2px 6px; }
 
       .form-row-2 { grid-template-columns: 1fr; gap: 0; }
 
-      /* Horizontal swipeable filter pills inside Demo Popup Modal */
+      /* Wrap filter buttons inside Demo Popup Modal so none cut off */
       .filter-bar {
-        flex-wrap: nowrap;
-        justify-content: flex-start;
-        overflow-x: auto;
-        padding-bottom: 8px;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
       }
-      .filter-bar::-webkit-scrollbar { display: none; }
+      .filter-btn { font-size: 0.78rem; padding: 6px 10px; }
 
       .demo-grid { grid-template-columns: 1fr; }
-      .box-card { padding: 18px 14px; }
-      .coupon-banner { text-align: center; justify-content: center; }
+      .box-card { padding: 16px 12px; }
+      .coupon-banner { text-align: center; justify-content: center; font-size: 0.86rem; }
 
       .modal { padding: 8px; }
-      .modal-content { margin: 8px auto; padding: 18px 13px; border-radius: 16px; }
+      .modal-content { margin: 8px auto; padding: 18px 12px; border-radius: 16px; }
       .invoice-box { padding: 14px 12px; }
-      .advance-custom-input-wrap input { width: 90px; }
-      .btn-all-videos-hero { width: 100%; padding: 13px 16px; font-size: 0.96rem; }
+      .advance-custom-input-wrap input { width: 88px; }
+      .btn-all-videos-hero { width: 100%; padding: 13px 16px; font-size: 0.94rem; }
     }
 
     @media print {
@@ -1398,7 +1466,7 @@
 </head>
 <body>
 
-  <!-- Header -->
+  <!-- Header (All options always shown cleanly on Desktop & Mobile) -->
   <header>
     <div class="nav-container">
       <a href="#home" class="brand" onclick="navigateToPage(event, 'home')">
@@ -1409,13 +1477,17 @@
         </div>
       </a>
       <nav>
-        <a href="#demos" class="hide-mob" onclick="navigateToPage(event, 'demos')">ডেমো ভিডিও</a>
-        <a href="#packages" class="hide-mob" onclick="navigateToPage(event, 'packages')">প্যাকেজ ও বুস্টিং</a>
-        <a href="#reviews" class="hide-mob" onclick="navigateToPage(event, 'reviews')">রিভিউ</a>
-        <a href="#order" class="hide-mob" onclick="navigateToPage(event, 'order')">অর্ডার করুন</a>
+        <a href="#home" onclick="navigateToPage(event, 'home')">ব্যানার</a>
+        <a href="#demos" onclick="navigateToPage(event, 'demos')">ডেমো ভিডিও</a>
+        <a href="#packages" onclick="navigateToPage(event, 'packages')">প্যাকেজ</a>
+        <a href="#reviews" onclick="navigateToPage(event, 'reviews')">রিভিউ</a>
+        <a href="#order" onclick="navigateToPage(event, 'order')">অর্ডার</a>
         <a href="javascript:void(0)" onclick="openModal('trackModal')">ইনভয়েস</a>
         <a href="javascript:void(0)" onclick="openModal('adminModal')">অ্যাডমিন</a>
-        <a href="https://wa.me/8801985990644" target="_blank" class="btn-nav">WhatsApp</a>
+        <a href="https://wa.me/8801985990644" target="_blank" class="btn-nav-wa">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+          WhatsApp
+        </a>
       </nav>
     </div>
   </header>
@@ -1522,7 +1594,6 @@
     </div>
 
     <div class="demo-showcase-card">
-      <div class="slide-hint">👈 স্লাইড করে ক্যাটাগরি দেখুন অথবা নিচের বাটনে ক্লিক করুন 👉</div>
       <div class="category-slide-grid" id="categoryShowcaseGrid"></div>
 
       <button type="button" class="btn btn-all-videos-hero" id="openAllDemosBtn" onclick="openDemoLibrary('All')">
@@ -1531,14 +1602,13 @@
     </div>
   </section>
 
-  <!-- 3. Compact & Responsive Packages Section -->
-  <section id="packages" class="section page-view" style="padding-top: 10px;">
+  <!-- 3. Packages Section (2 Side-by-Side Cards on Mobile, Zero Cut-off) -->
+  <section id="packages" class="section page-view" style="padding-top: 8px;">
     <div class="section-title">
       <h3>📦 আমাদের ভিডিও প্যাকেজ ও বুস্টিং সার্ভিস</h3>
       <p>সব প্যাকেজে থাকছে AI মডেল, মোশন গ্রাফিক্স, স্ক্রিপ্ট ও ভয়েসওভার সহ 4K কোয়ালিটি এবং বুস্টিং সুবিধা</p>
     </div>
 
-    <div class="slide-hint">👈 ডানে-বামে স্লাইড করে সবগুলো প্যাকেজ দেখুন 👉</div>
     <div class="packages-grid" id="packagesGrid"></div>
 
     <div class="coupon-banner">
@@ -1551,14 +1621,13 @@
     </div>
   </section>
 
-  <!-- 4. Customer Reviews Section (6 Verified Reviews) -->
-  <section id="reviews" class="section page-view" style="padding-top: 10px;">
+  <!-- 4. Customer Reviews Section (6 Verified Reviews, 2 Side-by-Side on Mobile) -->
+  <section id="reviews" class="section page-view" style="padding-top: 8px;">
     <div class="section-title">
       <h3>⭐ আমাদের সম্মানিত ক্লায়েন্টদের রিভিউ</h3>
       <p>সারাদেশের শতাধিক উদ্যোক্তা ও ব্যবসায়িক প্রতিষ্ঠানের আস্থার নাম CORE ADS</p>
     </div>
 
-    <div class="slide-hint">👈 ডানে-বামে স্লাইড করে ক্লায়েন্ট রিভিউগুলো দেখুন 👉</div>
     <div class="reviews-grid" id="reviewsGrid"></div>
   </section>
 
@@ -1570,16 +1639,25 @@
     </div>
 
     <div class="order-wrapper">
-      <!-- Left Side: Payment Methods with Logos & Separate Numbers -->
+      <!-- Left Side: Collapsible Payment Method Dropdown Accordion -->
       <div class="box-card">
-        <h4 style="font-size:1.15rem; color:var(--navy); margin-bottom:5px;">💳 পেমেন্ট পদ্ধতি সিলেক্ট করুন</h4>
-        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">যেকোনো একটি পেমেন্ট মেথডে ক্লিক করুন এবং নিচের নম্বরে অ্যাডভান্স পাঠান:</p>
+        <h4 style="font-size:1.12rem; color:var(--navy); margin-bottom:6px;">💳 পেমেন্ট নম্বর ও পদ্ধতি</h4>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">নিচের বাটনে ক্লিক করে bKash, Nagad, Rocket, Upay বা Islami Bank সিলেক্ট করুন:</p>
 
-        <div class="pay-selector-grid" id="paymentCardsList"></div>
+        <!-- Clickable Dropdown Button for Payment Methods -->
+        <button type="button" id="payAccordionBtn" class="pay-accordion-trigger" onclick="togglePaymentDrawer()">
+          <div class="pay-acc-left" id="selectedPayPreview"></div>
+          <span class="pay-acc-chevron">▼</span>
+        </button>
 
-        <div class="pay-method" style="background:#EFF6FF; border-color:#BFDBFE; margin-top:12px;">
+        <!-- Expandable List of Payment Methods -->
+        <div id="payDropdownDrawer" class="pay-dropdown-drawer">
+          <div class="pay-selector-grid" id="paymentCardsList"></div>
+        </div>
+
+        <div class="pay-method" style="background:#EFF6FF; border-color:#BFDBFE; margin-top:14px; margin-bottom:0;">
           <h4>📌 অর্ডার কনফার্মেশন ও ইনভয়েস সুবিধা</h4>
-          <ul style="padding-left:18px; font-size:0.88rem; color:var(--navy); margin-top:5px;">
+          <ul style="padding-left:18px; font-size:0.86rem; color:var(--navy); margin-top:5px;">
             <li>ডিফল্টভাবে <strong>৫০% অ্যাডভান্স</strong> সেট করা আছে, তবে আপনি ইচ্ছা করলে কাস্টম বক্সে যেকোনো অ্যাডভান্স টাকা বসিয়ে অর্ডার কনফার্ম করতে পারবেন।</li>
             <li>যে মাধ্যম সিলেক্ট করবেন, সেই মাধ্যমের লোগোসহ ইনভয়েস তৈরি হবে এবং এক ক্লিকেই <strong>WhatsApp (01985990644)</strong>-এ পাঠাতে পারবেন।</li>
           </ul>
@@ -1588,7 +1666,7 @@
 
       <!-- Right Side: Compact Order Form -->
       <div class="box-card">
-        <h4 style="font-size:1.18rem; color:var(--navy); margin-bottom:12px;">📝 অর্ডার কনফার্ম ফর্ম</h4>
+        <h4 style="font-size:1.16rem; color:var(--navy); margin-bottom:12px;">📝 অর্ডার কনফার্ম ফর্ম</h4>
         <form id="orderForm" onsubmit="submitOrder(event)">
           <div class="form-row-2">
             <div class="form-group">
@@ -1609,14 +1687,14 @@
           <!-- Boosting Option -->
           <div class="boost-box">
             <div class="boost-box-header">
-              <label style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px; font-size:0.92rem;">
+              <label style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px; font-size:0.9rem;">
                 <input type="checkbox" id="enableBoost" onchange="toggleBoostInput()" style="width:19px; height:19px;">
                 <span>🚀 বুস্টিং সার্ভিস যোগ করুন (সর্বনিম্ন $10 থেকে)</span>
               </label>
-              <span style="font-size:0.82rem; font-weight:700; color:var(--orange);" id="rateBadge">প্রতি ডলার = ১৫০৳</span>
+              <span style="font-size:0.8rem; font-weight:700; color:var(--orange);" id="rateBadge">প্রতি ডলার = ১৫০৳</span>
             </div>
             <div id="boostInputWrap" style="display:none; margin-top:9px;">
-              <label style="font-size:0.86rem;">কত ডলার বুস্ট করতে চান? (সর্বনিম্ন ১০ ডলার)</label>
+              <label style="font-size:0.85rem;">কত ডলার বুস্ট করতে চান? (সর্বনিম্ন ১০ ডলার)</label>
               <input type="number" id="boostDollars" min="10" value="10" oninput="calculateTotal(true)">
               <div class="boost-quick-btns">
                 <button type="button" onclick="setBoostDollar(10)">$10 (১৫০০৳)</button>
@@ -1640,7 +1718,7 @@
 
           <div class="form-row-2">
             <div class="form-group">
-              <label>পেমেন্ট পদ্ধতি *</label>
+              <label>পেমেন্ট পদ্ধতি সিলেক্ট করুন *</label>
               <select id="payMethodSelect" onchange="selectPaymentMethodById(this.value)"></select>
             </div>
             <div class="form-group">
@@ -1653,7 +1731,7 @@
             <label>প্রোডাক্ট বা বুস্টিং লোকেশন/টার্গেট বিবরণ</label>
             <textarea id="orderNote" rows="2" placeholder="আপনার প্রোডাক্ট কী, কোন এলাকায়/বয়সে বুস্ট করতে চান লিখুন..."></textarea>
           </div>
-          <button type="submit" id="submitOrderBtn" class="btn btn-primary" style="width:100%; font-size:1.04rem;">✅ অর্ডার কনফার্ম করুন ও ইনভয়েস তৈরি করুন</button>
+          <button type="submit" id="submitOrderBtn" class="btn btn-primary" style="width:100%; font-size:1.02rem;">✅ অর্ডার কনফার্ম করুন ও ইনভয়েস তৈরি করুন</button>
         </form>
       </div>
     </div>
@@ -1663,9 +1741,9 @@
   <div id="demoModal" class="modal" onclick="handleBackdropClose(event, 'demoModal')">
     <div class="modal-content" style="max-width:960px;">
       <button class="close-modal" onclick="closeModal('demoModal')">&times;</button>
-      <div style="text-align:center; margin-bottom:16px; padding-right:28px;">
-        <h3 style="color:var(--navy); font-size:1.4rem; font-weight:800;">🎬 CORE ADS — সবগুলো ডেমো ভিডিও</h3>
-        <p style="color:var(--muted); font-size:0.9rem;">ক্যাটাগরি বেছে নিন এবং যেকোনো ভিডিওতে ক্লিক করে সরাসরি প্রিভিউ দেখুন</p>
+      <div style="text-align:center; margin-bottom:14px; padding-right:28px;">
+        <h3 style="color:var(--navy); font-size:1.35rem; font-weight:800;">🎬 CORE ADS — সবগুলো ডেমো ভিডিও</h3>
+        <p style="color:var(--muted); font-size:0.88rem;">ক্যাটাগরি বেছে নিন এবং যেকোনো ভিডিওতে ক্লিক করে সরাসরি প্রিভিউ দেখুন</p>
       </div>
       <div class="filter-bar" id="filterBar"></div>
       <div class="demo-grid" id="demoGrid"></div>
@@ -1812,9 +1890,10 @@
     </div>
   </div>
 
-  <!-- Floating WhatsApp Button -->
+  <!-- Floating WhatsApp Button in Official WhatsApp Green -->
   <a href="https://wa.me/8801985990644" target="_blank" class="wa-float">
-    💬 WhatsApp
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+    WhatsApp
   </a>
 
   <!-- Footer -->
@@ -2011,12 +2090,12 @@
     ];
 
     const customerReviews = [
-      { initials: "MH", name: "মাহমুদুল হাসান", biz: "Zamzam Food & Agro", pkg: "Standard Video + $30 Boost", text: "“CORE ADS থেকে আমাদের ফুড প্রোডাক্টের AI ভিডিও অ্যাড এবং বুস্টিং নেওয়ার পর মাত্র ৩ দিনে পেজে ইনবক্স সেল প্রায় দ্বিগুণ বেড়ে গেছে। ভয়েসওভার ও কোয়ালিটি অসাধারণ!”" },
-      { initials: "TA", name: "তানভীর আহমেদ", biz: "Alba Tex Footwear", pkg: "Combo Offer (3 Videos)", text: "“কম্বো প্যাকেজে ৩টি ভিডিও নিয়েছিলাম। প্রতিটি ভিডিওতেই প্রোডাক্টের ডিজাইন ও লোগো একদম নিখুঁতভাবে ফুটিয়ে তুলেছে এবং ১ দিনের মধ্যেই ডেলিভারি পেয়েছি।”" },
-      { initials: "SR", name: "সাদিয়া রহমান", biz: "Glow Care Cosmetics BD", pkg: "Premium Video + $50 Boost", text: "“বাংলা লিপ-সিঙ্ক ও AI মডেলের প্রেজেন্টেশন দেখে কাস্টমাররা খুব সহজেই বিশ্বাস করছে। এছাড়া ৫০% অ্যাডভান্স পেমেন্ট ও ইনভয়েস সিস্টেমটা খুবই প্রফেশনাল।”" },
-      { initials: "KI", name: "মাওলানা কামরুল ইসলাম", biz: "IQRA Quran Institute", pkg: "Premium Motion Video", text: "“আমাদের অনলাইন একাডেমির ভর্তি বিজ্ঞাপনের জন্য ভিডিও বানিয়ে নিয়েছি। স্ক্রিপ্ট, মোশন গ্রাফিক্স ও ভয়েসওভার এতটাই চমৎকার হয়েছে যে প্রচুর শিক্ষার্থী ভর্তি হয়েছে।”" },
-      { initials: "NR", name: "নাঈমুর রহমান", biz: "SB Perfume & Lifestyle", pkg: "Standard Video + $20 Boost", text: "“আগে অনেক জায়গা থেকে অ্যাড বানিয়ে আশানুরূপ রেজাল্ট পাইনি। CORE ADS-এর ভিডিও ও টার্গেটেড বুস্টিং চালানোর পর কস্ট পার পারচেজ অনেক কমে এসেছে।”" },
-      { initials: "FJ", name: "ফারজানা জান্নাত", biz: "Femora Fashion House", pkg: "Combo Offer + Boosting", text: "“মোবাইল থেকেই খুব সহজে অর্ডার করেছি এবং সাথে সাথে WhatsApp-এ ইনভয়েস পেয়েছি। ডেলিভারির পর বুস্টিং সাপোর্টও দারুণ ছিল। নিঃসন্দেহে সেরা এজেন্সি!”" }
+      { initials: "MH", name: "মাহমুদুল হাসান", biz: "Zamzam Food & Agro", pkg: "Standard + $30 Boost", text: "“CORE ADS থেকে AI ভিডিও অ্যাড ও বুস্টিং নেওয়ার পর মাত্র ৩ দিনে পেজে ইনবক্স সেল প্রায় দ্বিগুণ বেড়ে গেছে। কোয়ালিটি অসাধারণ!”" },
+      { initials: "TA", name: "তানভীর আহমেদ", biz: "Alba Tex Footwear", pkg: "Combo Offer (3 Videos)", text: "“কম্বো প্যাকেজে ৩টি ভিডিও নিয়েছিলাম। প্রতিটি ভিডিওতেই প্রোডাক্টের ডিজাইন ও লোগো নিখুঁতভাবে ফুটিয়ে তুলেছে এবং ১ দিনেই ডেলিভারি পেয়েছি।”" },
+      { initials: "SR", name: "সাদিয়া রহমান", biz: "Glow Care Cosmetics BD", pkg: "Premium + $50 Boost", text: "“বাংলা লিপ-সিঙ্ক ও AI মডেলের প্রেজেন্টেশন দেখে কাস্টমাররা খুব সহজেই বিশ্বাস করছে। এছাড়া ৫০% অ্যাডভান্স ও ইনভয়েস সিস্টেমটা দারুণ!”" },
+      { initials: "KI", name: "মাওলানা কামরুল ইসলাম", biz: "IQRA Quran Institute", pkg: "Premium Motion Video", text: "“আমাদের একাডেমির ভর্তি বিজ্ঞাপনের জন্য ভিডিও বানিয়ে নিয়েছি। স্ক্রিপ্ট, মোশন গ্রাফিক্স ও ভয়েসওভার এতটাই চমৎকার যে প্রচুর শিক্ষার্থী ভর্তি হয়েছে।”" },
+      { initials: "NR", name: "নাঈমুর রহমান", biz: "SB Perfume & Lifestyle", pkg: "Standard + $20 Boost", text: "“আগে অনেক জায়গা থেকে অ্যাড বানিয়ে আশানুরূপ রেজাল্ট পাইনি। CORE ADS-এর ভিডিও ও টার্গেটেড বুস্টিংয়ে সেল অনেক বেড়েছে।”" },
+      { initials: "FJ", name: "ফারজানা জান্নাত", biz: "Femora Fashion House", pkg: "Combo Offer + Boosting", text: "“মোবাইল থেকেই খুব সহজে অর্ডার করেছি এবং সাথে সাথে WhatsApp-এ ইনভয়েস পেয়েছি। ডেলিভারির পর বুস্টিং সাপোর্টও দারুণ ছিল!”" }
     ];
 
     let savedSettings = JSON.parse(localStorage.getItem("coreads_settings")) || {};
@@ -2036,7 +2115,7 @@
     let customAdvanceValue = null;
 
     // =========================================================================
-    // ৩. প্যাকেজ, পেমেন্ট মেথড, রিভিউ ও ডেমো ভিডিও (Pop-Up Drawer) রেন্ডার
+    // ৩. প্যাকেজ, পেমেন্ট মেথড ড্রপডাউন, রিভিউ ও ডেমো ভিডিও রেন্ডার
     // =========================================================================
     function renderPackages() {
       document.getElementById("rateBadge").innerText = `প্রতি ডলার = ${siteSettings.dollarRate}৳`;
@@ -2047,9 +2126,7 @@
         <div class="pkg-card ${p.popular ? 'popular' : ''}">
           ${p.popular ? '<span class="popular-tag">জনপ্রিয়</span>' : ''}
           <div>
-            <div class="pkg-header-row">
-              <div class="pkg-name">${p.name}</div>
-            </div>
+            <div class="pkg-name">${p.name}</div>
             <div class="pkg-duration">${p.duration}</div>
             <div class="pkg-price">${p.price}৳ <small>/ প্যাকেজ</small></div>
             <ul class="pkg-features">
@@ -2089,17 +2166,37 @@
             <div class="review-stars">★★★★★</div>
           </div>
           <p class="review-text">${r.text}</p>
-          <span class="review-badge">✔ Verified Order • ${r.pkg}</span>
+          <span class="review-badge">✔ Verified • ${r.pkg}</span>
         </div>
       `).join("");
+    }
+
+    function togglePaymentDrawer() {
+      const btn = document.getElementById("payAccordionBtn");
+      const drawer = document.getElementById("payDropdownDrawer");
+      btn.classList.toggle("open");
+      drawer.classList.toggle("open");
     }
 
     function renderPaymentMethods() {
       const container = document.getElementById("paymentCardsList");
       const dropdown = document.getElementById("payMethodSelect");
+      const previewBox = document.getElementById("selectedPayPreview");
+
+      const activeMethod = siteSettings.paymentMethods.find(m => m.id === selectedPayId) || siteSettings.paymentMethods[0];
+      if (previewBox && activeMethod) {
+        previewBox.innerHTML = `
+          <img src="${activeMethod.logo}" alt="${activeMethod.name}">
+          <div>
+            <div style="font-size:0.78rem; color:var(--orange); font-weight:800;">💳 পেমেন্ট পদ্ধতি সিলেক্ট করুন (ক্লিক করুন)</div>
+            <div style="font-weight:800; color:var(--navy); font-size:0.95rem;">${activeMethod.name}</div>
+            <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; color:var(--blue); font-size:0.86rem;">${activeMethod.number}</div>
+          </div>
+        `;
+      }
 
       container.innerHTML = siteSettings.paymentMethods.map(m => `
-        <div class="pay-option-card ${m.id === selectedPayId ? 'selected' : ''}" onclick="selectPaymentMethodById('${m.id}')">
+        <div class="pay-option-card ${m.id === selectedPayId ? 'selected' : ''}" onclick="selectPaymentMethodById('${m.id}', true)">
           <div class="pay-option-left">
             <img src="${m.logo}" alt="${m.name}">
             <div>
@@ -2109,7 +2206,7 @@
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-size:0.8rem; font-weight:700; color:${m.id === selectedPayId ? 'var(--orange)' : 'var(--muted)'};">
+            <span style="font-size:0.78rem; font-weight:700; color:${m.id === selectedPayId ? 'var(--orange)' : 'var(--muted)'};">
               ${m.id === selectedPayId ? '✔ সিলেক্টেড' : 'সিলেক্ট করুন'}
             </span>
             <button type="button" class="copy-btn" onclick="event.stopPropagation(); copyText('${m.number.replace(/\\s+/g, '')}')">কপি</button>
@@ -2122,9 +2219,17 @@
       ).join("");
     }
 
-    function selectPaymentMethodById(id) {
+    function selectPaymentMethodById(id, closeDrawer = false) {
       selectedPayId = id;
       renderPaymentMethods();
+      if (closeDrawer) {
+        const btn = document.getElementById("payAccordionBtn");
+        const drawer = document.getElementById("payDropdownDrawer");
+        if (btn && drawer) {
+          btn.classList.remove("open");
+          drawer.classList.remove("open");
+        }
+      }
     }
 
     // Render Category Showcase Cards on Main Page (Clean, videos stay inside Pop-up Drawer)
@@ -2137,7 +2242,7 @@
           return `
             <div class="cat-tile" style="animation-delay:${Math.min(idx * 0.05, 0.35)}s;" onclick="openDemoLibrary('${cat.replace(/'/g, "\\'")}')">
               <div class="cat-tile-top">
-                <span style="font-size:1.3rem;">🎬</span>
+                <span style="font-size:1.25rem;">🎬</span>
                 <span class="cat-tile-badge">${count}টি ভিডিও</span>
               </div>
               <div class="cat-tile-title">${cat}</div>
