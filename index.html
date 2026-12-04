@@ -394,7 +394,7 @@
     .btn-boost-card { background: #EFF6FF; color: var(--blue); border: 1px solid #BFDBFE; }
     .btn-boost-card:hover { background: var(--blue); color: #fff; }
 
-    .coupon-banner, #couponCodeBanner { display: none !important; }
+    
     .coupon-code {
       background: var(--orange);
       color: #fff;
@@ -766,7 +766,7 @@
       .filter-btn { font-size: 0.78rem; padding: 6px 10px; }
       .demo-grid { grid-template-columns: 1fr; }
       .box-card { padding: 16px 12px; }
-      .coupon-banner, #couponCodeBanner { display: none !important; }
+      
 
       .modal { padding: 6px; }
       .modal-content { margin: 6px auto; padding: 16px 11px; border-radius: 16px; }
@@ -832,6 +832,18 @@
       border-radius: 50px;
       font-size: 0.76rem;
       font-weight: 800;
+    }
+
+  
+    .coupon-banner,
+    #couponCodeBanner {
+      display: none !important;
+      visibility: hidden !important;
+    }
+    #couponFormGroup,
+    #couponInput {
+      display: block;
+      visibility: visible;
     }
 
   </style>
@@ -938,13 +950,6 @@
 
     <div class="packages-grid" id="packagesGrid"></div>
 
-    <div class="coupon-banner">
-      <div>
-        <strong>🎁 স্পেশাল ডিসকাউন্ট অফার!</strong> ভিডিও প্যাকেজের ওপর কুপন কোড ব্যবহার করে পান <strong id="couponPctDisplay">১০% ছাড়</strong>।
-      </div>
-      <div>
-        কুপন কোড: <span class="coupon-code" id="couponCodeBanner" onclick="copyText(siteSettings.couponCode)">CORE10</span> (ক্লিক করে কপি করুন)
-      </div>
     </div>
   </section>
 
@@ -1024,7 +1029,7 @@
           <div class="form-group">
             <label>কুপন কোড (যদি থাকে)</label>
             <div class="coupon-row">
-              <input type="text" id="couponInput" placeholder="কুপন কোড লিখুন">
+              <input type="text" id="couponInput" value="" placeholder="কুপন কোড লিখুন">
               <button type="button" class="btn btn-dark" style="padding:10px 16px;" onclick="applyCoupon()">Apply</button>
             </div>
           </div>
@@ -1658,8 +1663,8 @@
       document.getElementById("floatWaLink").href = waHref;
       document.getElementById("orderInfoWaText").innerText = `WhatsApp (${siteSettings.displayPhone})`;
 
-      document.getElementById("couponPctDisplay").innerText = `${siteSettings.couponPercent}% ছাড়`;
-      document.getElementById("couponCodeBanner").innerText = siteSettings.couponCode;
+      const _cpd = document.getElementById("couponPctDisplay"); if (_cpd) _cpd.innerText = `${siteSettings.couponPercent}% ছাড়`;
+      const _ccb = document.getElementById("couponCodeBanner"); if (_ccb) _ccb.innerText = siteSettings.couponCode;
       document.getElementById("minDollarLabel").innerText = siteSettings.minDollar;
       syncCouponVisibility();
 
@@ -2034,9 +2039,7 @@
       if (!inp) return;
       const val = inp.value.trim().toUpperCase();
       const validCode = (siteSettings.couponCode || "CORE10").toUpperCase();
-      if (!val) {
-        discountPercent = 0;
-      } else if (val === validCode) {
+      if (!val) { discountPercent = 0; } else if (val === validCode) {
         discountPercent = Number(siteSettings.couponPercent || 10);
       }
     }
@@ -2202,6 +2205,47 @@
       }
     }
 
+    
+    function buildAdvanceWhatsAppAlertUrl(o) {
+      const msg =
+        `🔔 *নতুন অ্যাডভান্স / অর্ডার রিকোয়েস্ট (${siteSettings.brandName})*\n` +
+        `━━━━━━━━━━━━━━━━━━━━\n` +
+        `📌 *Order ID:* ${o.id}\n` +
+        `👤 *কাস্টমার:* ${o.name}\n` +
+        `📞 *মোবাইল:* ${o.phone}\n` +
+        `🎬 *প্যাকেজ:* ${o.pkgName} (${o.pkgPrice}৳)\n` +
+        `🚀 *বুস্টিং:* ${o.boostText}\n` +
+        `💰 *মোট বিল:* ${o.grandTotal}৳\n` +
+        `✅ *অ্যাডভান্স পেইড:* ${o.paidAmount}৳\n` +
+        `⏳ *বাকি টাকা:* ${o.dueAmount}৳\n` +
+        `💳 *মাধ্যম:* ${o.methodName} (${o.methodNumber})\n` +
+        `🆔 *TrxID:* ${o.trxId}\n` +
+        (o.note ? `📝 *নোট:* ${o.note}\n` : ``) +
+        `━━━━━━━━━━━━━━━━━━━━\n` +
+        `অ্যাপ্রুভ করতে ড্যাশবোর্ড চেক করুন: ${siteSettings.domain}`;
+      let dest = (siteSettings.waNumber || "8801985990644").replace(/[^0-9]/g, "");
+      if (dest.startsWith("01")) dest = "88" + dest;
+      return `https://wa.me/${dest}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function triggerInstantAdvanceNotification(orderData) {
+      const waAlertUrl = buildAdvanceWhatsAppAlertUrl(orderData);
+      window._latestAdvanceWaUrl = waAlertUrl;
+      // Non-blocking background WhatsApp notification open so dashboard & UI update with 0s delay
+      try {
+        const popup = window.open(waAlertUrl, "_blank", "noopener,noreferrer");
+        if (!popup) {
+          const a = document.createElement("a");
+          a.href = waAlertUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+      } catch (err) {}
+    }
+
     async function submitOrder(e) {
       e.preventDefault();
       const boostEnabled = document.getElementById("enableBoost").checked;
@@ -2263,11 +2307,10 @@
         liveChannel.postMessage({ orders, latestOrder: orderData });
       }
 
-      if (isAdminLoggedIn) {
-        updateAdminStats(orders);
-        renderAdminWorkDashboard(orders, orderData);
-        renderAdminOrdersTable();
-      }
+      updateAdminStats(orders);
+      renderAdminWorkDashboard(orders, orderData);
+      renderAdminOrdersTable();
+      triggerInstantAdvanceNotification(orderData);
 
       // Sync to cloud in background/await so list stays updated everywhere
       pushCloudData({ orders, latestAdvanceAlert: orderData });
@@ -2300,7 +2343,7 @@
           </div>
         </div>
       `;
-      document.getElementById("sendInvWhatsAppBtn").href = buildWhatsAppInvoiceUrl(orderData);
+      document.getElementById("sendInvWhatsAppBtn").href = buildAdvanceWhatsAppAlertUrl(orderData);
       openModal("invoiceModal");
       showToastBadge(`নতুন ${finalPaid}৳ অ্যাডভান্স অর্ডার (${orderData.id}) লিস্টে যুক্ত হয়েছে!`);
 
@@ -2388,7 +2431,7 @@
           </table>
 
           <div style="margin-top:14px; background:#FFF7ED; border:2px solid var(--orange); border-radius:10px; padding:10px 12px; text-align:center;">
-            <strong style="color:#9A3412; font-size:0.96rem;">পরবর্তী অর্ডার হতে ${siteSettings.couponCode || 'CORE10'} কুপন কোড ব্যবহার করলে ${siteSettings.couponPercent || 10}% ডিসকাউন্ট পাবেন।</strong>
+            <strong style="color:#9A3412; font-size:0.96rem;">পরবর্তী অর্ডারে Core10 কুপন কোড ব্যবহার করলে 10% ডিসকাউন্ট পাবেন ইনশাআল্লাহ।</strong>
           </div>
           <p style="margin-top:10px; font-size:0.82rem; color:var(--muted); text-align:center;">
             ধন্যবাদ ${siteSettings.brandName}-এর সাথে থাকার জন্য! অর্ডার ট্র্যাক করতে ভিজিট করুন: <strong>${siteSettings.domain}</strong>
