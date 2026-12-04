@@ -2,9 +2,10 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>CORE ADS — Digital Strategy & Growth | AI Video Ads & Boosting Agency</title>
-  <meta name="description" content="CORE ADS - AI মডেল, মোশন গ্রাফিক্স ও 4K কোয়ালিটি ভিডিও বিজ্ঞাপন এবং টার্গেটেড ফেসবুক বুস্টিং সার্ভিস। মাত্র ৫০% অ্যাডভান্সে অর্ডার কনফার্ম করুন।">
+  <link rel="icon" type="image/png" href="Core ads logo.png">
+  <meta name="description" content="CORE ADS - AI মডেল, মোশন গ্রাফিক্স ও 4K কোয়ালিটি ভিডিও বিজ্ঞাপন এবং টার্গেটেড ফেসবুক বুস্টিং সার্ভিস। মাত্র ৫০% বা কাস্টম অ্যাডভান্সে অর্ডার কনফার্ম করুন।">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -22,46 +23,90 @@
       --border: #E2E8F0;
       --success: #16A34A;
       --danger: #DC2626;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html { scroll-behavior: smooth; }
     body {
       font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ==================== KEYFRAME POP-UP ANIMATIONS ==================== */
+    @keyframes pagePopIn {
+      0% { opacity: 0; transform: translateY(34px) scale(0.95); }
+      65% { opacity: 1; transform: translateY(-4px) scale(1.008); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes cardPopUp {
+      0% { opacity: 0; transform: translateY(24px) scale(0.93); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes modalPopIn {
+      0% { opacity: 0; transform: translateY(30px) scale(0.88); }
+      70% { opacity: 1; transform: translateY(-3px) scale(1.01); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes floatPulse {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.03); }
+    }
+
+    /* Page / Section Pop-up Class */
+    .page-view {
+      opacity: 0;
+      transform: translateY(26px) scale(0.96);
+      transition: opacity 0.55s var(--spring), transform 0.55s var(--spring);
+      will-change: transform, opacity;
+    }
+    .page-view.in-view {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .page-view.pop-trigger {
+      animation: pagePopIn 0.6s var(--bounce) forwards !important;
     }
 
     /* Navbar */
     header {
-      background: rgba(11, 29, 54, 0.98);
-      backdrop-filter: blur(10px);
+      background: rgba(11, 29, 54, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: #fff;
       position: sticky;
       top: 0;
       z-index: 1000;
       border-bottom: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 4px 20px rgba(11, 29, 54, 0.18);
     }
     .nav-container {
       max-width: 1200px;
       margin: auto;
-      padding: 10px 20px;
+      padding: 10px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       text-decoration: none;
       color: #fff;
+      transition: transform 0.25s var(--bounce);
     }
+    .brand:active { transform: scale(0.95); }
     .brand img {
-      height: 50px;
+      height: 44px;
       width: auto;
       border-radius: 10px;
       background: #fff;
@@ -70,50 +115,108 @@
     }
     .brand-text h1 {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       font-weight: 800;
       letter-spacing: 0.5px;
       line-height: 1.1;
     }
     .brand-text span {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       color: var(--orange);
       font-weight: 700;
-      letter-spacing: 1.2px;
+      letter-spacing: 1px;
       text-transform: uppercase;
       display: block;
     }
     nav {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
     nav a {
       color: #E2E8F0;
       text-decoration: none;
       font-weight: 600;
-      font-size: 0.96rem;
-      transition: 0.2s;
+      font-size: 0.94rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.25s var(--spring);
     }
-    nav a:hover { color: var(--orange); }
+    nav a:hover, nav a.active-link {
+      color: #fff;
+      background: rgba(255,255,255,0.1);
+      transform: translateY(-1px);
+    }
+    nav a:active { transform: scale(0.93); }
     .btn-nav {
       background: var(--orange);
       color: #fff !important;
-      padding: 8px 16px;
+      padding: 8px 15px;
       border-radius: 8px;
       font-weight: 700;
+      box-shadow: 0 4px 12px rgba(243, 112, 33, 0.35);
     }
-    .btn-nav:hover { background: var(--orange-hover); }
+    .btn-nav:hover { background: var(--orange-hover) !important; }
+
+    /* Mobile Bottom App Navigation Bar */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 29, 54, 0.98);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(255,255,255,0.12);
+      z-index: 1600;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: 0 -6px 24px rgba(11, 29, 54, 0.25);
+    }
+    .mob-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #CBD5E1;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 10px;
+      min-width: 56px;
+      transition: all 0.25s var(--bounce);
+    }
+    .mob-nav-item span.icon {
+      font-size: 1.15rem;
+      line-height: 1.2;
+      margin-bottom: 2px;
+      transition: transform 0.25s var(--bounce);
+    }
+    .mob-nav-item.active, .mob-nav-item:active {
+      color: #fff;
+      background: rgba(243, 112, 33, 0.22);
+      transform: translateY(-2px) scale(1.04);
+    }
+    .mob-nav-item.active span.icon { transform: scale(1.15); }
 
     /* Hero */
     .hero {
       background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 60%, var(--blue) 100%);
       color: #fff;
-      padding: 58px 20px;
+      padding: 54px 18px;
       text-align: center;
+      position: relative;
+      overflow: hidden;
     }
-    .hero-inner { max-width: 860px; margin: auto; }
+    .hero-inner {
+      max-width: 860px;
+      margin: auto;
+      animation: pagePopIn 0.7s var(--spring) forwards;
+    }
     .badge {
       display: inline-block;
       background: rgba(243, 112, 33, 0.18);
@@ -121,52 +224,61 @@
       color: #FFB07C;
       padding: 6px 16px;
       border-radius: 50px;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .hero h2 {
-      font-size: clamp(1.85rem, 4vw, 2.9rem);
+      font-size: clamp(1.65rem, 4.5vw, 2.85rem);
       font-weight: 800;
-      line-height: 1.25;
-      margin-bottom: 16px;
+      line-height: 1.28;
+      margin-bottom: 14px;
     }
     .hero h2 span { color: var(--orange); }
     .hero p {
-      font-size: 1.1rem;
+      font-size: 1.04rem;
       color: #CBD5E1;
       max-width: 720px;
-      margin: 0 auto 28px;
+      margin: 0 auto 26px;
     }
     .hero-actions {
       display: flex;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
+
+    /* Interactive Buttons with Tactile Pop */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       padding: 12px 22px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-weight: 700;
       font-size: 0.98rem;
       text-decoration: none;
       border: none;
       cursor: pointer;
-      transition: 0.25s;
+      transition: transform 0.25s var(--bounce), background 0.2s, box-shadow 0.25s;
       font-family: inherit;
+      user-select: none;
     }
-    .btn-primary { background: var(--orange); color: #fff; }
-    .btn-primary:hover { background: var(--orange-hover); transform: translateY(-2px); }
-    .btn-outline {
-      background: rgba(255,255,255,0.1);
+    .btn:hover { transform: translateY(-2px) scale(1.015); }
+    .btn:active { transform: scale(0.94) !important; }
+    .btn-primary {
+      background: var(--orange);
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.25);
+      box-shadow: 0 6px 18px rgba(243, 112, 33, 0.28);
     }
-    .btn-outline:hover { background: rgba(255,255,255,0.2); }
+    .btn-primary:hover { background: var(--orange-hover); }
+    .btn-outline {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.22); }
     .btn-dark { background: var(--navy); color: #fff; }
     .btn-dark:hover { background: var(--navy-light); }
     .btn-wa { background: #16A34A; color: #fff; }
@@ -177,7 +289,7 @@
       border: 1px solid #BFDBFE;
       width: 100%;
       margin-top: 8px;
-      padding: 9px 14px;
+      padding: 10px 14px;
       font-size: 0.92rem;
     }
     .btn-boost-card:hover { background: var(--blue); color: #fff; }
@@ -186,21 +298,22 @@
     .section {
       max-width: 1200px;
       margin: auto;
-      padding: 56px 20px;
+      padding: 50px 18px;
+      scroll-margin-top: 68px;
     }
     .section-title {
       text-align: center;
-      margin-bottom: 34px;
+      margin-bottom: 30px;
     }
     .section-title h3 {
-      font-size: 1.95rem;
+      font-size: clamp(1.5rem, 3.5vw, 1.95rem);
       color: var(--navy);
       font-weight: 800;
       margin-bottom: 8px;
     }
     .section-title p {
       color: var(--muted);
-      font-size: 1.05rem;
+      font-size: 1rem;
       max-width: 680px;
       margin: auto;
     }
@@ -208,22 +321,31 @@
     /* Packages Grid */
     .packages-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 22px;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 20px;
     }
     .pkg-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 24px 20px;
       box-shadow: 0 8px 24px rgba(11, 29, 54, 0.05);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       position: relative;
-      transition: 0.25s;
+      transition: transform 0.3s var(--bounce), border-color 0.25s, box-shadow 0.3s;
+      animation: cardPopUp 0.5s var(--spring) backwards;
     }
-    .pkg-card:hover { transform: translateY(-5px); border-color: var(--orange); }
+    .pkg-card:nth-child(1) { animation-delay: 0.05s; }
+    .pkg-card:nth-child(2) { animation-delay: 0.12s; }
+    .pkg-card:nth-child(3) { animation-delay: 0.19s; }
+    .pkg-card:nth-child(4) { animation-delay: 0.26s; }
+    .pkg-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      border-color: var(--orange);
+      box-shadow: 0 16px 34px rgba(11, 29, 54, 0.1);
+    }
     .pkg-card.popular {
       border: 2px solid var(--orange);
       background: linear-gradient(180deg, #FFF9F5 0%, #FFFFFF 35%);
@@ -238,6 +360,7 @@
       font-weight: 700;
       padding: 3px 12px;
       border-radius: 20px;
+      box-shadow: 0 4px 10px rgba(243, 112, 33, 0.3);
     }
     .pkg-name {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -256,7 +379,7 @@
       margin: 8px 0 14px;
     }
     .pkg-price {
-      font-size: 2.1rem;
+      font-size: 2.05rem;
       font-weight: 800;
       color: var(--orange);
       margin-bottom: 14px;
@@ -288,8 +411,8 @@
       margin-top: 24px;
       background: var(--navy);
       color: #fff;
-      padding: 16px 22px;
-      border-radius: 12px;
+      padding: 16px 20px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -299,13 +422,16 @@
     .coupon-code {
       background: var(--orange);
       color: #fff;
-      padding: 5px 14px;
-      border-radius: 6px;
+      padding: 6px 14px;
+      border-radius: 8px;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 800;
       letter-spacing: 1px;
       cursor: pointer;
+      display: inline-block;
+      transition: transform 0.2s var(--bounce);
     }
+    .coupon-code:active { transform: scale(0.92); }
 
     /* Demo Filter & Grid */
     .demo-admin-bar {
@@ -315,48 +441,57 @@
       padding: 18px;
       margin-bottom: 24px;
       display: none;
+      animation: modalPopIn 0.4s var(--bounce);
     }
     .filter-bar {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
     .filter-btn {
       background: #fff;
       border: 1px solid var(--border);
       color: var(--navy);
-      padding: 7px 14px;
+      padding: 8px 15px;
       border-radius: 50px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.25s var(--bounce);
       font-family: inherit;
+      white-space: nowrap;
     }
     .filter-btn.active, .filter-btn:hover {
       background: var(--navy);
       color: #fff;
       border-color: var(--navy);
+      transform: translateY(-2px);
     }
+    .filter-btn:active { transform: scale(0.92); }
     .demo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
     }
     .demo-card {
       background: #fff;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       position: relative;
-      transition: 0.2s;
+      transition: transform 0.3s var(--bounce), border-color 0.25s, box-shadow 0.3s;
+      animation: cardPopUp 0.42s var(--spring) backwards;
     }
-    .demo-card:hover { border-color: var(--blue); box-shadow: 0 8px 20px rgba(11,29,54,0.06); }
+    .demo-card:hover {
+      border-color: var(--blue);
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 0 12px 26px rgba(11,29,54,0.08);
+    }
     .demo-cat {
       font-size: 0.78rem;
       font-weight: 700;
@@ -365,7 +500,7 @@
       margin-bottom: 6px;
     }
     .demo-title {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 700;
       color: var(--navy);
       margin-bottom: 14px;
@@ -378,13 +513,14 @@
       background: #EFF6FF;
       color: var(--blue);
       text-decoration: none;
-      padding: 9px 14px;
-      border-radius: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
       font-weight: 700;
       font-size: 0.92rem;
-      transition: 0.2s;
+      transition: all 0.25s var(--bounce);
     }
     .demo-link:hover { background: var(--blue); color: #fff; }
+    .demo-link:active { transform: scale(0.95); }
     .demo-del-btn {
       position: absolute;
       top: 12px;
@@ -393,7 +529,7 @@
       color: #fff;
       border: none;
       border-radius: 6px;
-      padding: 4px 9px;
+      padding: 5px 10px;
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
@@ -403,42 +539,43 @@
     .order-wrapper {
       display: grid;
       grid-template-columns: 1fr 1.25fr;
-      gap: 28px;
+      gap: 24px;
       align-items: start;
     }
-    @media (max-width: 880px) { .order-wrapper { grid-template-columns: 1fr; } }
     .box-card {
       background: #fff;
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 26px;
-      box-shadow: 0 8px 24px rgba(11,29,54,0.04);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 8px 24px rgba(11,29,54,0.05);
     }
 
     .pay-selector-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 11px;
       margin-bottom: 16px;
     }
     .pay-option-card {
       border: 2px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px 14px;
       cursor: pointer;
-      transition: 0.2s;
+      transition: transform 0.25s var(--bounce), border-color 0.2s, background 0.2s, box-shadow 0.25s;
       background: #F8FAFC;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
-    .pay-option-card:hover { border-color: #94A3B8; }
+    .pay-option-card:hover { border-color: #94A3B8; transform: translateY(-2px); }
+    .pay-option-card:active { transform: scale(0.97); }
     .pay-option-card.selected {
       background: #FFF9F5;
       border-color: var(--orange);
-      box-shadow: 0 4px 12px rgba(243, 112, 33, 0.12);
+      transform: scale(1.015);
+      box-shadow: 0 8px 18px rgba(243, 112, 33, 0.14);
     }
     .pay-option-left {
       display: flex;
@@ -447,7 +584,7 @@
     }
     .pay-option-left img {
       height: 36px;
-      width: 64px;
+      width: 62px;
       object-fit: contain;
       background: #fff;
       padding: 3px 6px;
@@ -457,7 +594,7 @@
     .pay-option-title {
       font-weight: 800;
       color: var(--navy);
-      font-size: 1rem;
+      font-size: 0.98rem;
       line-height: 1.2;
     }
     .pay-option-num {
@@ -470,11 +607,21 @@
       background: var(--navy);
       color: #fff;
       border: none;
-      padding: 5px 11px;
-      border-radius: 6px;
-      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.2s var(--bounce);
+    }
+    .copy-btn:active { transform: scale(0.9); }
+
+    .pay-method {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #F8FAFC;
     }
 
     .form-group { margin-bottom: 15px; }
@@ -485,21 +632,30 @@
       font-size: 0.95rem;
       color: var(--navy);
     }
-    .form-group input, .form-group select, .form-group textarea {
+    /* 16px font-size prevents iOS/Android auto-zoom on input focus */
+    .form-group input, .form-group select, .form-group textarea,
+    .coupon-row input, .demo-admin-bar input, table input, table select {
       width: 100%;
-      padding: 11px 14px;
-      border: 1px solid #CBD5E1;
-      border-radius: 9px;
+      padding: 12px 14px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
       font-family: inherit;
-      font-size: 0.98rem;
+      font-size: 16px;
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(243, 112, 33, 0.14);
     }
     .coupon-row { display: flex; gap: 8px; }
 
     /* Boosting Box inside Order Form */
     .boost-box {
       background: #FFF7ED;
-      border: 1px solid #FDBA74;
-      border-radius: 12px;
+      border: 1.5px solid #FDBA74;
+      border-radius: 14px;
       padding: 14px;
       margin-bottom: 16px;
     }
@@ -514,33 +670,36 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      margin-top: 8px;
+      margin-top: 10px;
     }
     .boost-quick-btns button {
       background: #fff;
-      border: 1px solid var(--orange);
+      border: 1.5px solid var(--orange);
       color: var(--navy);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.82rem;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.2s var(--bounce);
     }
     .boost-quick-btns button:hover { background: var(--orange); color: #fff; }
+    .boost-quick-btns button:active { transform: scale(0.92); }
 
-    /* Breakdown & 50% Advance Summary */
+    /* Breakdown & Custom Advance Summary */
     .bill-breakdown {
       background: #F8FAFC;
       border: 2px solid #BFDBFE;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 16px;
       margin-bottom: 16px;
     }
     .bill-row {
       display: flex;
       justify-content: space-between;
+      gap: 8px;
       padding: 5px 0;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       border-bottom: 1px dashed #E2E8F0;
     }
     .bill-row.total {
@@ -550,76 +709,144 @@
       border-bottom: 2px solid #CBD5E1;
       padding-top: 8px;
     }
-    .advance-highlight {
-      margin-top: 10px;
+    .advance-custom-box {
+      margin-top: 12px;
       background: #ECFDF5;
-      border: 1px solid #6EE7B7;
-      padding: 10px 12px;
-      border-radius: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 800;
+      border: 1.5px solid #6EE7B7;
+      padding: 12px;
+      border-radius: 12px;
       color: var(--success);
     }
-    .due-highlight {
-      margin-top: 6px;
-      background: #FEF2F2;
-      border: 1px solid #FECACA;
-      padding: 8px 12px;
-      border-radius: 8px;
+    .advance-custom-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .advance-custom-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 2px solid var(--success);
+      border-radius: 10px;
+      padding: 4px 10px;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.12);
+    }
+    .advance-custom-input-wrap input {
+      width: 110px;
+      border: none;
+      outline: none;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--success);
+      text-align: right;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: transparent;
+    }
+    .advance-preset-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .adv-mini-btn {
+      background: #fff;
+      border: 1px solid #34D399;
+      color: #065F46;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--bounce);
+    }
+    .adv-mini-btn:hover { background: var(--success); color: #fff; }
+    .adv-mini-btn:active { transform: scale(0.92); }
+
+    .due-highlight {
+      margin-top: 8px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      padding: 9px 12px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       font-weight: 700;
       color: var(--danger);
-      font-size: 0.94rem;
+      font-size: 0.95rem;
     }
 
-    /* Modals & Admin Tabs */
+    /* Modals with Pop-Up Spring Animation */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(11, 29, 54, 0.78);
+      background: rgba(11, 29, 54, 0.8);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       z-index: 2000;
-      padding: 20px;
+      padding: 14px;
       overflow-y: auto;
+      opacity: 0;
+      transition: opacity 0.25s ease;
     }
+    .modal.show { opacity: 1; }
     .modal-content {
       background: #fff;
       max-width: 980px;
-      margin: 24px auto;
-      border-radius: 16px;
-      padding: 26px;
+      margin: 20px auto;
+      border-radius: 20px;
+      padding: 24px 18px;
       position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+      animation: modalPopIn 0.45s var(--bounce) forwards;
     }
     .close-modal {
       position: absolute;
-      top: 14px;
-      right: 18px;
-      font-size: 1.6rem;
+      top: 12px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #F1F5F9;
+      color: var(--navy);
+      font-size: 1.4rem;
+      line-height: 1;
       cursor: pointer;
       border: none;
-      background: none;
       font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s var(--bounce), background 0.2s;
     }
+    .close-modal:hover { background: #E2E8F0; transform: scale(1.08); }
+    .close-modal:active { transform: scale(0.9); }
+
     .admin-tabs {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       margin: 16px 0;
       border-bottom: 2px solid var(--border);
       padding-bottom: 10px;
     }
     .admin-tab-btn {
-      padding: 8px 16px;
-      border-radius: 8px;
+      padding: 8px 14px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: #F8FAFC;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
+      font-size: 0.9rem;
+      transition: all 0.2s var(--bounce);
     }
     .admin-tab-btn.active {
       background: var(--navy);
@@ -643,8 +870,8 @@
     /* Branded Method-Specific Invoice Styling */
     .invoice-box {
       border: 3px solid var(--navy);
-      border-radius: 14px;
-      padding: 26px;
+      border-radius: 16px;
+      padding: 20px 16px;
       background: #fff;
       max-width: 700px;
       margin: auto;
@@ -653,19 +880,19 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
       border-bottom: 2px solid var(--orange);
-      padding-bottom: 16px;
-      margin-bottom: 18px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
     }
     .inv-brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .inv-brand img {
-      height: 58px;
+      height: 52px;
       width: auto;
       border-radius: 8px;
       object-fit: contain;
@@ -674,11 +901,12 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      padding: 8px 14px;
+      padding: 8px 12px;
       border-radius: 10px;
       border: 1px solid #CBD5E1;
       background: #F8FAFC;
       margin-bottom: 14px;
+      width: 100%;
     }
     .inv-method-badge img {
       height: 30px;
@@ -690,32 +918,90 @@
     .wa-float {
       position: fixed;
       bottom: 22px;
-      right: 22px;
+      right: 18px;
       background: #25D366;
       color: #fff;
-      padding: 12px 18px;
+      padding: 11px 16px;
       border-radius: 50px;
       font-weight: 700;
+      font-size: 0.92rem;
       text-decoration: none;
-      box-shadow: 0 10px 25px rgba(37, 211, 102, 0.35);
+      box-shadow: 0 10px 25px rgba(37, 211, 102, 0.38);
       z-index: 1500;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      animation: floatPulse 3s ease-in-out infinite;
     }
+    .wa-float:active { transform: scale(0.92); }
+
     footer {
       background: var(--navy);
       color: #CBD5E1;
       text-align: center;
-      padding: 34px 20px;
-      margin-top: 40px;
+      padding: 32px 18px;
+      margin-top: 30px;
+    }
+
+    /* ==================== MOBILE RESPONSIVE OPTIMIZATION ==================== */
+    @media (max-width: 880px) {
+      .order-wrapper { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      body { padding-bottom: 72px; }
+
+      .nav-container { padding: 8px 14px; }
+      .brand img { height: 38px; }
+      .brand-text h1 { font-size: 1.12rem; }
+      .brand-text span { font-size: 0.62rem; }
+
+      nav a.hide-mob { display: none; }
+      nav { gap: 8px; }
+      nav a { font-size: 0.84rem; padding: 6px 10px; }
+      .btn-nav { padding: 6px 12px; font-size: 0.84rem; }
+
+      .mobile-bottom-nav { display: flex; }
+
+      .wa-float {
+        bottom: 78px;
+        right: 14px;
+        padding: 10px 14px;
+        font-size: 0.85rem;
+      }
+
+      .hero { padding: 38px 14px; }
+      .hero p { font-size: 0.96rem; margin-bottom: 22px; }
+      .hero-actions .btn { width: 100%; max-width: 320px; }
+
+      .section { padding: 36px 14px; }
+      .section-title { margin-bottom: 22px; }
+
+      .filter-bar {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 8px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .filter-bar::-webkit-scrollbar { display: none; }
+
+      .packages-grid, .demo-grid { grid-template-columns: 1fr; }
+      .box-card { padding: 18px 14px; }
+      .coupon-banner { text-align: center; justify-content: center; }
+
+      .modal { padding: 8px; }
+      .modal-content { margin: 10px auto; padding: 20px 14px; border-radius: 16px; }
+      .invoice-box { padding: 14px 12px; }
+      .advance-custom-input-wrap input { width: 95px; }
     }
 
     @media print {
       body * { visibility: hidden; }
       #invoiceModal, #invoiceModal * { visibility: visible; }
       #invoiceModal { position: absolute; left: 0; top: 0; background: #fff; padding: 0; width: 100%; }
-      .no-print { display: none !important; }
+      .no-print, .mobile-bottom-nav, .wa-float { display: none !important; }
     }
   </style>
 </head>
@@ -724,39 +1010,63 @@
   <!-- Header -->
   <header>
     <div class="nav-container">
-      <a href="#" class="brand">
-        <img src="1000012751.png" alt="CORE ADS Logo" onerror="this.src='1000012751.png'; this.onerror=null;">
+      <a href="#home" class="brand" onclick="navigateToPage(event, 'home')">
+        <img src="Core ads logo.png" alt="CORE ADS Logo">
         <div class="brand-text">
           <h1>CORE ADS</h1>
           <span>Digital Strategy & Growth</span>
         </div>
       </a>
       <nav>
-        <a href="#packages">প্যাকেজ ও বুস্টিং</a>
-        <a href="#demos">ডেমো ভিডিও</a>
-        <a href="#order">অর্ডার করুন</a>
-        <a href="javascript:void(0)" onclick="openModal('trackModal')">অর্ডার ও ইনভয়েস</a>
+        <a href="#packages" class="hide-mob" onclick="navigateToPage(event, 'packages')">প্যাকেজ ও বুস্টিং</a>
+        <a href="#demos" class="hide-mob" onclick="navigateToPage(event, 'demos')">ডেমো ভিডিও</a>
+        <a href="#order" class="hide-mob" onclick="navigateToPage(event, 'order')">অর্ডার করুন</a>
+        <a href="javascript:void(0)" onclick="openModal('trackModal')">ইনভয়েস</a>
         <a href="javascript:void(0)" onclick="openModal('adminModal')">অ্যাডমিন</a>
         <a href="https://wa.me/8801985990644" target="_blank" class="btn-nav">WhatsApp</a>
       </nav>
     </div>
   </header>
 
+  <!-- Mobile Bottom App Bar -->
+  <div class="mobile-bottom-nav no-print">
+    <a href="#home" class="mob-nav-item active" data-target="home" onclick="navigateToPage(event, 'home')">
+      <span class="icon">🏠</span>
+      <span>হোম</span>
+    </a>
+    <a href="#packages" class="mob-nav-item" data-target="packages" onclick="navigateToPage(event, 'packages')">
+      <span class="icon">📦</span>
+      <span>প্যাকেজ</span>
+    </a>
+    <a href="#demos" class="mob-nav-item" data-target="demos" onclick="navigateToPage(event, 'demos')">
+      <span class="icon">🎬</span>
+      <span>ডেমো</span>
+    </a>
+    <a href="#order" class="mob-nav-item" data-target="order" onclick="navigateToPage(event, 'order')">
+      <span class="icon">🛒</span>
+      <span>অর্ডার</span>
+    </a>
+    <a href="javascript:void(0)" class="mob-nav-item" onclick="openModal('trackModal')">
+      <span class="icon">🧾</span>
+      <span>ট্র্যাক</span>
+    </a>
+  </div>
+
   <!-- Hero Section -->
-  <section class="hero">
+  <section id="home" class="hero page-view in-view">
     <div class="hero-inner">
       <div class="badge">⚡ AI ভিডিও বিজ্ঞাপন + টার্গেটেড ফেসবুক বুস্টিং সার্ভিস</div>
       <h2>আপনার ব্যবসার সেল বাড়ান <span>CORE ADS</span>-এর হাই-কনভার্টিং ভিডিও ও বুস্টিংয়ে</h2>
-      <p>AI মডেল, মোশন গ্রাফিক্স, প্রফেশনাল স্ক্রিপ্ট ও ভয়েসওভার সহ 4K ভিডিও এবং প্রতিটি প্যাকেজের সাথে থাকছে ১০ ডলার থেকে টার্গেটেড বুস্টিং সুবিধা। মাত্র ৫০% অ্যাডভান্স পেমেন্টেই অর্ডার কনফার্ম!</p>
+      <p>AI মডেল, মোশন গ্রাফিক্স, প্রফেশনাল স্ক্রিপ্ট ও ভয়েসওভার সহ 4K ভিডিও এবং প্রতিটি প্যাকেজের সাথে থাকছে ১০ ডলার থেকে টার্গেটেড বুস্টিং সুবিধা। মাত্র ৫০% বা আপনার সুবিধামতো অ্যাডভান্স পেমেন্টেই অর্ডার কনফার্ম!</p>
       <div class="hero-actions">
-        <a href="#packages" class="btn btn-primary">প্যাকেজ দেখুন</a>
-        <a href="#demos" class="btn btn-outline">ডেমো ভিডিও দেখুন</a>
+        <a href="#packages" class="btn btn-primary" onclick="navigateToPage(event, 'packages')">প্যাকেজ দেখুন</a>
+        <a href="#demos" class="btn btn-outline" onclick="navigateToPage(event, 'demos')">ডেমো ভিডিও দেখুন</a>
       </div>
     </div>
   </section>
 
   <!-- Packages Section -->
-  <section id="packages" class="section">
+  <section id="packages" class="section page-view">
     <div class="section-title">
       <h3>আমাদের ভিডিও প্যাকেজ ও বুস্টিং সার্ভিস</h3>
       <p>সব প্যাকেজে থাকছে AI মডেল, মোশন গ্রাফিক্স, প্রোডাক্ট ভিজ্যুয়াল, স্ক্রিপ্ট ও ভয়েসওভার সহ 4K কোয়ালিটি। প্রতিটি প্যাকেজের ভেতরেই বুস্টিং যোগ করতে পারবেন!</p>
@@ -775,12 +1085,12 @@
   </section>
 
   <!-- Demo Videos Section -->
-  <section id="demos" class="section" style="padding-top: 10px;">
+  <section id="demos" class="section page-view" style="padding-top: 10px;">
     <div class="section-title">
       <h3>ক্যাটাগরি অনুযায়ী আমাদের কাজের ডেমো</h3>
       <p>নিচের ক্যাটাগরি বাটনে ক্লিক করে আপনার ব্যবসার সাথে মিল রেখে আমাদের তৈরি বিজ্ঞাপনগুলো দেখুন</p>
       <div style="margin-top:12px;">
-        <button class="btn btn-dark" style="padding:7px 16px; font-size:0.88rem;" onclick="toggleInlineVideoManager()">
+        <button class="btn btn-dark" style="padding:8px 16px; font-size:0.88rem;" onclick="toggleInlineVideoManager()">
           ➕ ডেমো ভিডিও অ্যাড / রিমুভ করুন (অ্যাডমিন)
         </button>
       </div>
@@ -793,9 +1103,9 @@
         <span style="font-size:0.85rem; color:var(--success); font-weight:700;">✔ অ্যাডমিন মোড চালু আছে</span>
       </div>
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
-        <input type="text" id="inlineVidCat" placeholder="ক্যাটাগরি (যেমন: Food & Herbal)" style="padding:10px; border-radius:8px; border:1px solid #CBD5E1;">
-        <input type="text" id="inlineVidTitle" placeholder="ভিডিওর নাম / টাইটেল" style="padding:10px; border-radius:8px; border:1px solid #CBD5E1;">
-        <input type="url" id="inlineVidUrl" placeholder="ভিডিও লিংক (Google Drive / Facebook)" style="padding:10px; border-radius:8px; border:1px solid #CBD5E1;">
+        <input type="text" id="inlineVidCat" placeholder="ক্যাটাগরি (যেমন: Food & Herbal)">
+        <input type="text" id="inlineVidTitle" placeholder="ভিডিওর নাম / টাইটেল">
+        <input type="url" id="inlineVidUrl" placeholder="ভিডিও লিংক (Google Drive / Facebook)">
         <button class="btn btn-primary" onclick="addDemoVideoInline()">+ ভিডিও অ্যাড করুন</button>
       </div>
     </div>
@@ -805,33 +1115,33 @@
   </section>
 
   <!-- Order & Payment Section -->
-  <section id="order" class="section">
+  <section id="order" class="section page-view">
     <div class="section-title">
-      <h3>অর্ডার কনফার্ম করুন (৫০% অ্যাডভান্স পেমেন্ট)</h3>
-      <p>আপনি কোন পেমেন্ট পদ্ধতিতে পেমেন্ট করতে চান তা সিলেক্ট করুন, ৫০% অ্যাডভান্স পাঠিয়ে অর্ডার কনফার্ম করুন এবং সাথে সাথেই লোগোসহ ইনভয়েস ডাউনলোড ও WhatsApp-এ পাঠান</p>
+      <h3>অর্ডার কনফার্ম করুন (৫০% বা কাস্টম অ্যাডভান্স পেমেন্ট)</h3>
+      <p>আপনি কোন পেমেন্ট পদ্ধতিতে পেমেন্ট করতে চান তা সিলেক্ট করুন, ৫০% বা আপনার সুবিধামতো যেকোনো পরিমাণ অ্যাডভান্স বসিয়ে অর্ডার কনফার্ম করুন</p>
     </div>
 
     <div class="order-wrapper">
       <!-- Left Side: Payment Methods with Logos & Separate Numbers -->
       <div class="box-card">
-        <h4 style="font-size:1.22rem; color:var(--navy); margin-bottom:6px;">💳 আপনি কোন পেমেন্ট পদ্ধতিতে পেমেন্ট করতে চান?</h4>
-        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">যেকোনো একটি পেমেন্ট মেথডের ওপর ক্লিক করে সিলেক্ট করুন এবং নিচের নম্বরে ৫০% অ্যাডভান্স পাঠান:</p>
+        <h4 style="font-size:1.18rem; color:var(--navy); margin-bottom:6px;">💳 আপনি কোন পেমেন্ট পদ্ধতিতে পেমেন্ট করতে চান?</h4>
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">যেকোনো একটি পেমেন্ট মেথডের ওপর ক্লিক করে সিলেক্ট করুন এবং নিচের নম্বরে অ্যাডভান্স পাঠান:</p>
 
         <div class="pay-selector-grid" id="paymentCardsList"></div>
 
         <div class="pay-method" style="background:#EFF6FF; border-color:#BFDBFE; margin-top:14px;">
           <h4>📌 অর্ডার কনফার্মেশন ও ইনভয়েস সুবিধা</h4>
           <ul style="padding-left:18px; font-size:0.92rem; color:var(--navy); margin-top:6px;">
-            <li>অর্ডার কনফার্ম করতে মোট বিলের <strong>৫০% অ্যাডভান্স</strong> করতে হবে।</li>
+            <li>ডিফল্টভাবে <strong>৫০% অ্যাডভান্স</strong> সেট করা আছে, তবে আপনি ইচ্ছা করলে কাস্টম বক্সে যেকোনো অ্যাডভান্স টাকা বসিয়ে অর্ডার কনফার্ম করতে পারবেন।</li>
             <li>আপনি যে মাধ্যম (bKash / Nagad / Rocket / Upay / Islami Bank) সিলেক্ট করবেন, সেই মাধ্যমের লোগো ও আলাদা ইনভয়েস তৈরি হবে।</li>
-            <li>ইনভয়েস তৈরি হওয়ার পর এক ক্লিকেই সরাসরি আপনার <strong>WhatsApp (01985990644)</strong> নম্বরে পাঠাতে পারবেন।</li>
+            <li>ইনভয়েস তৈরি হওয়ার পর এক ক্লিকেই সরাসরি <strong>WhatsApp (01985990644)</strong> নম্বরে পাঠাতে পারবেন।</li>
           </ul>
         </div>
       </div>
 
       <!-- Right Side: Order Form -->
       <div class="box-card">
-        <h4 style="font-size:1.25rem; color:var(--navy); margin-bottom:14px;">📝 অর্ডার কনফার্ম ফর্ম</h4>
+        <h4 style="font-size:1.22rem; color:var(--navy); margin-bottom:14px;">📝 অর্ডার কনফার্ম ফর্ম</h4>
         <form id="orderForm" onsubmit="submitOrder(event)">
           <div class="form-group">
             <label>আপনার নাম / পেজের নাম *</label>
@@ -843,21 +1153,21 @@
           </div>
           <div class="form-group">
             <label>ভিডিও প্যাকেজ সিলেক্ট করুন *</label>
-            <select id="pkgSelect" onchange="calculateTotal()"></select>
+            <select id="pkgSelect" onchange="calculateTotal(true)"></select>
           </div>
 
           <!-- Boosting Option -->
           <div class="boost-box">
             <div class="boost-box-header">
               <label style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px;">
-                <input type="checkbox" id="enableBoost" onchange="toggleBoostInput()" style="width:18px; height:18px;">
+                <input type="checkbox" id="enableBoost" onchange="toggleBoostInput()" style="width:20px; height:20px;">
                 <span>🚀 বুস্টিং সার্ভিস যোগ করুন (সর্বনিম্ন $10 থেকে শুরু)</span>
               </label>
               <span style="font-size:0.85rem; font-weight:700; color:var(--orange);" id="rateBadge">প্রতি ডলার = ১৫০৳</span>
             </div>
             <div id="boostInputWrap" style="display:none; margin-top:10px;">
               <label style="font-size:0.88rem;">কত ডলার বুস্ট করতে চান? (সর্বনিম্ন ১০ ডলার)</label>
-              <input type="number" id="boostDollars" min="10" value="10" oninput="calculateTotal()">
+              <input type="number" id="boostDollars" min="10" value="10" oninput="calculateTotal(true)">
               <div class="boost-quick-btns">
                 <button type="button" onclick="setBoostDollar(10)">$10 (১৫০০৳)</button>
                 <button type="button" onclick="setBoostDollar(20)">$20 (৩০০০৳)</button>
@@ -875,7 +1185,7 @@
             </div>
           </div>
 
-          <!-- Dynamic Bill & 50% Advance Summary -->
+          <!-- Dynamic Bill & Customizable Advance Box -->
           <div class="bill-breakdown" id="billBreakdown"></div>
 
           <div class="form-group">
@@ -883,24 +1193,24 @@
             <select id="payMethodSelect" onchange="selectPaymentMethodById(this.value)"></select>
           </div>
           <div class="form-group">
-            <label>Transaction ID / যে নম্বর থেকে ৫০% অ্যাডভান্স পাঠিয়েছেন *</label>
+            <label>Transaction ID / যে নম্বর থেকে অ্যাডভান্স পাঠিয়েছেন *</label>
             <input type="text" id="trxId" required placeholder="যেমন: TrxID 9H7K2L... বা শেষ ৪ ডিজিট">
           </div>
           <div class="form-group">
             <label>প্রোডাক্ট বা বুস্টিং লোকেশন/টার্গেট বিবরণ</label>
             <textarea id="orderNote" rows="3" placeholder="আপনার প্রোডাক্ট কী, কোন এলাকায়/বয়সে বুস্ট করতে চান লিখুন..."></textarea>
           </div>
-          <button type="submit" id="submitOrderBtn" class="btn btn-primary" style="width:100%; font-size:1.1rem;">✅ অর্ডার কনফার্ম করুন ও ইনভয়েস তৈরি করুন</button>
+          <button type="submit" id="submitOrderBtn" class="btn btn-primary" style="width:100%; font-size:1.06rem;">✅ অর্ডার কনফার্ম করুন ও ইনভয়েস তৈরি করুন</button>
         </form>
       </div>
     </div>
   </section>
 
   <!-- Order Tracking & Invoice Modal -->
-  <div id="trackModal" class="modal">
+  <div id="trackModal" class="modal" onclick="handleBackdropClose(event, 'trackModal')">
     <div class="modal-content" style="max-width:740px;">
       <button class="close-modal" onclick="closeModal('trackModal')">&times;</button>
-      <h3 style="color:var(--navy); margin-bottom:8px;">📦 আপনার অর্ডার স্ট্যাটাস ও ইনভয়েস</h3>
+      <h3 style="color:var(--navy); margin-bottom:8px; padding-right:32px;">📦 আপনার অর্ডার স্ট্যাটাস ও ইনভয়েস</h3>
       <p style="color:var(--muted); margin-bottom:14px;">অর্ডার করার সময় যে মোবাইল নম্বরটি দিয়েছিলেন সেটি লিখে সার্চ করুন:</p>
       <div class="coupon-row">
         <input type="tel" id="trackPhone" placeholder="আপনার মোবাইল নম্বর লিখুন (যেমন: 017...)">
@@ -911,7 +1221,7 @@
   </div>
 
   <!-- Branded Invoice Modal with One-Click WhatsApp Send -->
-  <div id="invoiceModal" class="modal">
+  <div id="invoiceModal" class="modal" onclick="handleBackdropClose(event, 'invoiceModal')">
     <div class="modal-content" style="max-width:740px;">
       <button class="close-modal no-print" onclick="closeModal('invoiceModal')">&times;</button>
       <div id="invoiceContent"></div>
@@ -923,11 +1233,11 @@
     </div>
   </div>
 
-  <!-- Admin Panel Modal (No default password shown) -->
-  <div id="adminModal" class="modal">
+  <!-- Admin Panel Modal -->
+  <div id="adminModal" class="modal" onclick="handleBackdropClose(event, 'adminModal')">
     <div class="modal-content">
       <button class="close-modal" onclick="closeModal('adminModal')">&times;</button>
-      <h3 style="color:var(--navy); margin-bottom:8px;">🔐 CORE ADS অ্যাডমিন প্যানেল</h3>
+      <h3 style="color:var(--navy); margin-bottom:8px; padding-right:32px;">🔐 CORE ADS অ্যাডমিন প্যানেল</h3>
       <div id="adminLoginBox">
         <p style="margin-bottom:10px;">অ্যাডমিন পাসওয়ার্ড দিয়ে লগইন করুন:</p>
         <div class="coupon-row">
@@ -938,10 +1248,10 @@
 
       <div id="adminDashboard" style="display:none;">
         <div class="admin-tabs">
-          <button class="admin-tab-btn active" onclick="switchAdminTab('orders', this)">📋 অর্ডার ম্যানেজমেন্ট</button>
-          <button class="admin-tab-btn" onclick="switchAdminTab('videos', this)">🎬 ডেমো ভিডিও লিংক এডিট</button>
-          <button class="admin-tab-btn" onclick="switchAdminTab('payments', this)">💳 পেমেন্ট নম্বর এডিট</button>
-          <button class="admin-tab-btn" onclick="switchAdminTab('settings', this)">⚙️ প্যাকেজ, ডলার রেট ও পাসওয়ার্ড</button>
+          <button class="admin-tab-btn active" onclick="switchAdminTab('orders', this)">📋 অর্ডার</button>
+          <button class="admin-tab-btn" onclick="switchAdminTab('videos', this)">🎬 ডেমো ভিডিও</button>
+          <button class="admin-tab-btn" onclick="switchAdminTab('payments', this)">💳 পেমেন্ট নম্বর</button>
+          <button class="admin-tab-btn" onclick="switchAdminTab('settings', this)">⚙️ সেটিংস</button>
         </div>
 
         <!-- Tab 1: Orders -->
@@ -1016,7 +1326,7 @@
                 <input type="number" id="setMinDollar">
               </div>
               <div>
-                <label>অ্যাডভান্স পেমেন্ট (%):</label>
+                <label>ডিফল্ট অ্যাডভান্স (%):</label>
                 <input type="number" id="setAdvancePercent">
               </div>
               <div>
@@ -1038,17 +1348,65 @@
 
   <!-- Floating WhatsApp Button -->
   <a href="https://wa.me/8801985990644" target="_blank" class="wa-float">
-    💬 WhatsApp: 01985990644
+    💬 WhatsApp
   </a>
 
   <!-- Footer -->
-  <footer>
-    <h3 style="color:#fff; margin-bottom:6px;">CORE ADS — DIGITAL STRATEGY & GROWTH</h3>
-    <p>bKash / Nagad / Rocket / Upay / WhatsApp: 01985990644 | Islami Bank: 2050 415 67 00312318 (SABBIR HOSSAIN)</p>
-    <p style="margin-top:10px; font-size:0.85rem; color:#94A3B8;">&copy; 2026 CORE ADS (coreadsbd.online). All Rights Reserved.</p>
+  <footer class="page-view">
+    <h3 style="color:#fff; margin-bottom:6px; font-size:1.15rem;">CORE ADS — DIGITAL STRATEGY & GROWTH</h3>
+    <p style="font-size:0.92rem;">bKash / Nagad / Rocket / Upay / WhatsApp: 01985990644 | Islami Bank: 2050 415 67 00312318 (SABBIR HOSSAIN)</p>
+    <p style="margin-top:10px; font-size:0.84rem; color:#94A3B8;">&copy; 2026 CORE ADS (coreadsbd.online). All Rights Reserved.</p>
   </footer>
 
   <script>
+    // =========================================================================
+    // ০. পেজ ও সেকশন পপ-আপ অ্যানিমেশন কন্ট্রোলার
+    // =========================================================================
+    function triggerPagePop(targetId) {
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl) return;
+
+      document.querySelectorAll(".mob-nav-item").forEach(el => {
+        el.classList.toggle("active", el.dataset.target === targetId);
+      });
+
+      targetEl.classList.remove("pop-trigger");
+      void targetEl.offsetWidth;
+      targetEl.classList.add("in-view", "pop-trigger");
+
+      const cards = targetEl.querySelectorAll(".pkg-card, .demo-card, .box-card");
+      cards.forEach((card, i) => {
+        card.style.animation = "none";
+        void card.offsetWidth;
+        card.style.animation = `cardPopUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) ${Math.min(i * 0.05, 0.35)}s backwards`;
+      });
+    }
+
+    function navigateToPage(e, targetId) {
+      if (e) e.preventDefault();
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl) return;
+
+      targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      triggerPagePop(targetId);
+    }
+
+    const pageObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          const id = entry.target.id;
+          if (id) {
+            document.querySelectorAll(".mob-nav-item").forEach(el => {
+              el.classList.toggle("active", el.dataset.target === id);
+            });
+          }
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".page-view").forEach(sec => pageObserver.observe(sec));
+
     // =========================================================================
     // ১. বিল্ট-ইন ক্লাউড ডাটাবেস সিঙ্ক (JSONBlob API)
     // =========================================================================
@@ -1160,6 +1518,7 @@
     let discountPercent = 0;
     let selectedPayId = siteSettings.paymentMethods[0].id;
     let isAdminLoggedIn = false;
+    let customAdvanceValue = null;
 
     // =========================================================================
     // ৩. প্যাকেজ, পেমেন্ট মেথড কার্ড ও ডেমো ভিডিও রেন্ডার
@@ -1196,7 +1555,7 @@
       select.innerHTML = siteSettings.packages.map((p, idx) =>
         `<option value="${idx}" ${p.popular ? 'selected' : ''}>${p.name} — ${p.price}৳ (${p.duration})</option>`
       ).join("");
-      calculateTotal();
+      calculateTotal(true);
     }
 
     function renderPaymentMethods() {
@@ -1242,10 +1601,10 @@
       `).join("");
 
       const filtered = activeCat === "All" ? demoVideos : demoVideos.filter(d => d.cat === activeCat);
-      document.getElementById("demoGrid").innerHTML = filtered.map(item => {
+      document.getElementById("demoGrid").innerHTML = filtered.map((item, i) => {
         const realIndex = demoVideos.indexOf(item);
         return `
-          <div class="demo-card">
+          <div class="demo-card" style="animation-delay:${Math.min(i * 0.04, 0.35)}s;">
             ${isAdminLoggedIn ? `<button class="demo-del-btn" onclick="deleteDemoVideo(${realIndex})">🗑 রিমুভ</button>` : ''}
             <div>
               <div class="demo-cat">🎬 ${item.cat}</div>
@@ -1295,28 +1654,32 @@
     }
 
     // =========================================================================
-    // ৪. বুস্টিং, কুপন ও ৫০% অ্যাডভান্স পেমেন্ট হিসাব
+    // ৪. বুস্টিং, কুপন ও কাস্টমাইজ অ্যাডভান্স পেমেন্ট হিসাব
     // =========================================================================
     function selectPackage(idx, withBoost) {
       document.getElementById("pkgSelect").value = idx;
       const boostCheckbox = document.getElementById("enableBoost");
       boostCheckbox.checked = withBoost;
       toggleBoostInput();
-      document.getElementById("order").scrollIntoView({ behavior: "smooth" });
+      navigateToPage(null, "order");
     }
 
     function toggleBoostInput() {
       const checked = document.getElementById("enableBoost").checked;
-      document.getElementById("boostInputWrap").style.display = checked ? "block" : "none";
-      if (checked && parseInt(document.getElementById("boostDollars").value || 0) < siteSettings.minDollar) {
-        document.getElementById("boostDollars").value = siteSettings.minDollar;
+      const wrap = document.getElementById("boostInputWrap");
+      wrap.style.display = checked ? "block" : "none";
+      if (checked) {
+        wrap.style.animation = "modalPopIn 0.35s var(--bounce)";
+        if (parseInt(document.getElementById("boostDollars").value || 0) < siteSettings.minDollar) {
+          document.getElementById("boostDollars").value = siteSettings.minDollar;
+        }
       }
-      calculateTotal();
+      calculateTotal(true);
     }
 
     function setBoostDollar(val) {
       document.getElementById("boostDollars").value = val;
-      calculateTotal();
+      calculateTotal(true);
     }
 
     function applyCoupon() {
@@ -1328,10 +1691,39 @@
         discountPercent = 0;
         alert("সঠিক কুপন কোড দিন (যেমন: CORE10)");
       }
-      calculateTotal();
+      calculateTotal(true);
     }
 
-    function calculateTotal() {
+    function onCustomAdvanceInput(val, grandTotal) {
+      if (val === "") {
+        customAdvanceValue = 0;
+      } else {
+        let num = Math.max(0, Math.floor(Number(val) || 0));
+        if (num > grandTotal) num = grandTotal;
+        customAdvanceValue = num;
+      }
+      const dueAmount = Math.max(0, grandTotal - customAdvanceValue);
+      const dueEl = document.getElementById("dueAmountDisplay");
+      if (dueEl) dueEl.innerText = `${dueAmount}৳`;
+      const pctBadge = document.getElementById("advPctBadge");
+      if (pctBadge && grandTotal > 0) {
+        const pct = Math.round((customAdvanceValue / grandTotal) * 100);
+        pctBadge.innerText = `(${pct}% পেমেন্ট)`;
+      }
+    }
+
+    function setAdvancePreset(mode, grandTotal) {
+      if (mode === "half") {
+        customAdvanceValue = null;
+      } else if (mode === "full") {
+        customAdvanceValue = grandTotal;
+      }
+      calculateTotal(false);
+    }
+
+    function calculateTotal(resetCustom = false) {
+      if (resetCustom) customAdvanceValue = null;
+
       const pkgIdx = parseInt(document.getElementById("pkgSelect").value || 0);
       const pkg = siteSettings.packages[pkgIdx] || siteSettings.packages[0];
       const pkgPrice = Number(pkg.price);
@@ -1347,21 +1739,44 @@
 
       const discount = Math.round((pkgPrice * discountPercent) / 100);
       const grandTotal = (pkgPrice - discount) + boostCost;
-      const advanceAmount = Math.ceil((grandTotal * Number(siteSettings.advancePercent)) / 100);
-      const dueAmount = grandTotal - advanceAmount;
+      const defaultAdvance = Math.ceil((grandTotal * Number(siteSettings.advancePercent)) / 100);
+
+      const advanceAmount = (customAdvanceValue !== null)
+        ? Math.min(grandTotal, Math.max(0, customAdvanceValue))
+        : defaultAdvance;
+      const dueAmount = Math.max(0, grandTotal - advanceAmount);
+      const currentPct = grandTotal > 0 ? Math.round((advanceAmount / grandTotal) * 100) : 0;
 
       document.getElementById("billBreakdown").innerHTML = `
         <div class="bill-row"><span>ভিডিও প্যাকেজ (${pkg.name}):</span><strong>${pkgPrice}৳</strong></div>
         <div class="bill-row"><span>বুস্টিং সার্ভিস (${boostEnabled ? '$' + boostDollars + ' × ' + siteSettings.dollarRate + '৳' : 'নেওয়া হয়নি'}):</span><strong>${boostCost}৳</strong></div>
         <div class="bill-row"><span>কুপন ডিসকাউন্ট:</span><strong>-${discount}৳</strong></div>
         <div class="bill-row total"><span>মোট প্যাকেজ বিল:</span><span>${grandTotal}৳</span></div>
-        <div class="advance-highlight">
-          <span>✅ অর্ডার কনফার্ম করতে ${siteSettings.advancePercent}% অ্যাডভান্স পেমেন্ট:</span>
-          <span style="font-size:1.25rem;">${advanceAmount}৳</span>
+
+        <div class="advance-custom-box">
+          <div class="advance-custom-top">
+            <div>
+              <span style="font-weight:800; font-size:0.96rem; display:block;">✅ আপনার অ্যাডভান্স পেমেন্ট লিখুন:</span>
+              <small id="advPctBadge" style="color:#065F46; font-weight:700;">(${currentPct}% পেমেন্ট • ইচ্ছামতো টাকা বসাতে পারবেন)</small>
+            </div>
+            <div class="advance-custom-input-wrap">
+              <input type="number" id="customAdvanceInput" min="1" max="${grandTotal}" value="${advanceAmount}"
+                oninput="onCustomAdvanceInput(this.value, ${grandTotal})" title="এখানে আপনার অ্যাডভান্স টাকার পরিমাণ লিখুন">
+              <strong style="font-size:1.1rem; color:var(--success);">৳</strong>
+            </div>
+          </div>
+          <div class="advance-preset-row">
+            <span style="font-size:0.78rem; color:#047857;">দ্রুত সেট করুন:</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="adv-mini-btn" onclick="setAdvancePreset('half', ${grandTotal})">৫০% (${defaultAdvance}৳)</button>
+              <button type="button" class="adv-mini-btn" onclick="setAdvancePreset('full', ${grandTotal})">ফুল পেমেন্ট (${grandTotal}৳)</button>
+            </div>
+          </div>
         </div>
+
         <div class="due-highlight">
-          <span>⏳ বাকি থাকবে (ডেলিভারির সময় পরিশোধ):</span>
-          <span>${dueAmount}৳</span>
+          <span>⏳ বাকি থাকবে (ডেলিভারির সময়):</span>
+          <span id="dueAmountDisplay">${dueAmount}৳</span>
         </div>
       `;
 
@@ -1401,7 +1816,7 @@
         `🚀 *বুস্টিং:* ${o.boostText}\n` +
         `🎁 *ডিসকাউন্ট:* -${o.discount}৳\n` +
         `💰 *মোট বিল:* ${o.grandTotal}৳\n` +
-        `✅ *পেইড (${siteSettings.advancePercent}% অ্যাডভান্স):* ${o.paidAmount}৳\n` +
+        `✅ *পেইড (অ্যাডভান্স):* ${o.paidAmount}৳\n` +
         `⏳ *বাকি টাকা (Due):* ${o.dueAmount}৳\n` +
         `━━━━━━━━━━━━━━━━━━━━\n` +
         `💳 *পেমেন্ট পদ্ধতি:* ${o.methodName}\n` +
@@ -1422,12 +1837,20 @@
         return;
       }
 
+      const calc = calculateTotal(false);
+      const inputAdv = parseInt(document.getElementById("customAdvanceInput")?.value || 0);
+      if (inputAdv <= 0) {
+        alert("অনুগ্রহ করে অ্যাডভান্স পেমেন্টের পরিমাণ বসান (কমপক্ষে ১৳ বা ৫০%)।");
+        return;
+      }
+      const finalPaid = Math.min(calc.grandTotal, inputAdv);
+      const finalDue = Math.max(0, calc.grandTotal - finalPaid);
+
       const btn = document.getElementById("submitOrderBtn");
       btn.disabled = true;
       btn.innerText = "ইনভয়েস তৈরি হচ্ছে...";
 
       const payObj = siteSettings.paymentMethods.find(m => m.id === selectedPayId) || siteSettings.paymentMethods[0];
-      const calc = calculateTotal();
 
       const orderData = {
         id: "CA-" + Math.floor(10000 + Math.random() * 90000),
@@ -1439,8 +1862,8 @@
         boostCost: calc.boostCost,
         discount: calc.discount,
         grandTotal: calc.grandTotal,
-        paidAmount: calc.advanceAmount,
-        dueAmount: calc.dueAmount,
+        paidAmount: finalPaid,
+        dueAmount: finalDue,
         methodId: payObj.id,
         methodName: payObj.name,
         methodNumber: payObj.number,
@@ -1448,7 +1871,7 @@
         methodColor: payObj.themeColor || "#0B1D36",
         trxId: document.getElementById("trxId").value.trim(),
         note: document.getElementById("orderNote").value.trim(),
-        status: "Pending (৫০% অ্যাডভান্স যাচাই চলছে)",
+        status: `Pending (${finalPaid}৳ অ্যাডভান্স যাচাই চলছে)`,
         deliveryLink: "",
         date: new Date().toLocaleDateString("bn-BD")
       };
@@ -1463,7 +1886,8 @@
       e.target.reset();
       document.getElementById("boostInputWrap").style.display = "none";
       discountPercent = 0;
-      calculateTotal();
+      customAdvanceValue = null;
+      calculateTotal(true);
       btn.disabled = false;
       btn.innerText = "✅ অর্ডার কনফার্ম করুন ও ইনভয়েস তৈরি করুন";
     }
@@ -1473,34 +1897,35 @@
       const methodLogo = o.methodLogo || "BKASH.png";
       const methodName = o.methodName || o.method || "bKash";
       const methodNum = o.methodNumber || "01985990644";
+      const paidPct = o.grandTotal > 0 ? Math.round((o.paidAmount / o.grandTotal) * 100) : 0;
 
       document.getElementById("invoiceContent").innerHTML = `
         <div class="invoice-box" style="border-color:${themeColor};">
           <div class="inv-header" style="border-bottom-color:${themeColor};">
             <div class="inv-brand">
-              <img src="1000012751.png" alt="CORE ADS Logo" onerror="this.src='1000012751.png'; this.onerror=null;">
+              <img src="Core ads logo.png" alt="CORE ADS Logo">
               <div>
-                <h2 style="color:var(--navy); font-family:'Plus Jakarta Sans',sans-serif; line-height:1.1;">CORE ADS</h2>
-                <p style="font-size:0.82rem; color:var(--orange); font-weight:700;">DIGITAL STRATEGY & GROWTH</p>
-                <p style="font-size:0.82rem; color:var(--muted);">coreadsbd.online | WhatsApp: 01985990644</p>
+                <h2 style="color:var(--navy); font-family:'Plus Jakarta Sans',sans-serif; line-height:1.1; font-size:1.25rem;">CORE ADS</h2>
+                <p style="font-size:0.78rem; color:var(--orange); font-weight:700;">DIGITAL STRATEGY & GROWTH</p>
+                <p style="font-size:0.78rem; color:var(--muted);">coreadsbd.online | 01985990644</p>
               </div>
             </div>
             <div style="text-align:right;">
-              <span style="background:${themeColor}; color:#fff; padding:4px 12px; border-radius:6px; font-weight:800; font-size:0.9rem;">OFFICIAL INVOICE</span>
-              <p style="margin-top:6px;"><strong>Invoice ID:</strong> ${o.id}</p>
-              <p><strong>তারিখ:</strong> ${o.date}</p>
+              <span style="background:${themeColor}; color:#fff; padding:4px 10px; border-radius:6px; font-weight:800; font-size:0.84rem;">OFFICIAL INVOICE</span>
+              <p style="margin-top:5px; font-size:0.9rem;"><strong>ID:</strong> ${o.id}</p>
+              <p style="font-size:0.88rem;"><strong>তারিখ:</strong> ${o.date}</p>
             </div>
           </div>
 
           <div class="inv-method-badge" style="border-color:${themeColor}; background:${themeColor}12;">
             <img src="${methodLogo}" alt="${methodName}">
             <div>
-              <div style="font-weight:800; color:${themeColor}; font-size:0.98rem;">পেমেন্ট মাধ্যম: ${methodName}</div>
-              <div style="font-size:0.85rem; color:var(--navy);"><strong>অ্যাকাউন্ট:</strong> ${methodNum} | <strong>TrxID:</strong> ${o.trxId}</div>
+              <div style="font-weight:800; color:${themeColor}; font-size:0.95rem;">পেমেন্ট মাধ্যম: ${methodName}</div>
+              <div style="font-size:0.84rem; color:var(--navy);"><strong>অ্যাকাউন্ট:</strong> ${methodNum} | <strong>TrxID:</strong> ${o.trxId}</div>
             </div>
           </div>
 
-          <div style="margin-bottom:16px; background:#F8FAFC; padding:12px; border-radius:8px; border:1px solid #E2E8F0;">
+          <div style="margin-bottom:14px; background:#F8FAFC; padding:12px; border-radius:8px; border:1px solid #E2E8F0; font-size:0.92rem;">
             <p><strong>কাস্টমারের নাম:</strong> ${o.name}</p>
             <p><strong>মোবাইল নম্বর:</strong> ${o.phone}</p>
             ${o.note ? `<p><strong>বিবরণ:</strong> ${o.note}</p>` : ''}
@@ -1510,7 +1935,7 @@
             <thead>
               <tr>
                 <th style="background:${themeColor};">সার্ভিস বিবরণ</th>
-                <th style="background:${themeColor}; text-align:right;">পরিমাণ (টাকা)</th>
+                <th style="background:${themeColor}; text-align:right;">পরিমাণ</th>
               </tr>
             </thead>
             <tbody>
@@ -1531,17 +1956,17 @@
                 <td style="text-align:right;"><strong>${o.grandTotal}৳</strong></td>
               </tr>
               <tr style="background:#ECFDF5; color:#16A34A;">
-                <td><strong>অ্যাডভান্স পেমেন্ট করা হয়েছে (${siteSettings.advancePercent}%)</strong></td>
+                <td><strong>অ্যাডভান্স পেমেন্ট (${paidPct}%)</strong></td>
                 <td style="text-align:right;"><strong>${o.paidAmount}৳</strong></td>
               </tr>
               <tr style="background:#FEF2F2; color:#DC2626;">
-                <td><strong>বাকি টাকা (Due Amount)</strong></td>
+                <td><strong>বাকি টাকা (Due)</strong></td>
                 <td style="text-align:right;"><strong>${o.dueAmount}৳</strong></td>
               </tr>
             </tbody>
           </table>
 
-          <p style="margin-top:16px; font-size:0.85rem; color:var(--muted); text-align:center;">
+          <p style="margin-top:14px; font-size:0.82rem; color:var(--muted); text-align:center;">
             ধন্যবাদ CORE ADS-এর সাথে থাকার জন্য! অর্ডার ট্র্যাক করতে ভিজিট করুন: <strong>coreadsbd.online</strong>
           </p>
         </div>
@@ -1567,17 +1992,17 @@
       }
 
       resBox.innerHTML = matches.map(o => `
-        <div class="pay-method">
+        <div class="pay-method" style="animation: cardPopUp 0.4s var(--bounce);">
           <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
             <strong>Invoice ID: ${o.id} (${o.date}) — ${o.methodName || ''}</strong>
             <span style="color:var(--orange); font-weight:700;">${o.status}</span>
           </div>
           <p style="margin-top:6px;">প্যাকেজ: <strong>${o.pkgName}</strong> | বুস্টিং: <strong>${o.boostText}</strong></p>
           <p>মোট প্যাকেজ: <strong>${o.grandTotal}৳</strong> | পেমেন্ট করেছেন: <strong style="color:var(--success);">${o.paidAmount}৳</strong> | বাকি থাকলো: <strong style="color:var(--danger);">${o.dueAmount}৳</strong></p>
-          <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn btn-dark" style="padding:6px 14px; font-size:0.88rem;" onclick='showInvoice(${JSON.stringify(o)})'>📄 ইনভয়েস দেখুন / ডাউনলোড</button>
-            <a href="${buildWhatsAppInvoiceUrl(o)}" target="_blank" class="btn btn-wa" style="padding:6px 14px; font-size:0.88rem;">📲 WhatsApp-এ পাঠান</a>
-            ${o.deliveryLink ? `<a href="${o.deliveryLink}" target="_blank" class="btn btn-primary" style="padding:6px 14px; font-size:0.88rem;">🎬 ভিডিও ডাউনলোড করুন</a>` : ''}
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-dark" style="padding:7px 14px; font-size:0.86rem;" onclick='showInvoice(${JSON.stringify(o)})'>📄 ইনভয়েস</button>
+            <a href="${buildWhatsAppInvoiceUrl(o)}" target="_blank" class="btn btn-wa" style="padding:7px 14px; font-size:0.86rem;">📲 WhatsApp</a>
+            ${o.deliveryLink ? `<a href="${o.deliveryLink}" target="_blank" class="btn btn-primary" style="padding:7px 14px; font-size:0.86rem;">🎬 ভিডিও ডাউনলোড</a>` : ''}
           </div>
         </div>
       `).join("");
@@ -1607,10 +2032,15 @@
     function switchAdminTab(tabName, btn) {
       document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      document.getElementById("tab-orders").style.display = tabName === "orders" ? "block" : "none";
-      document.getElementById("tab-videos").style.display = tabName === "videos" ? "block" : "none";
-      document.getElementById("tab-payments").style.display = tabName === "payments" ? "block" : "none";
-      document.getElementById("tab-settings").style.display = tabName === "settings" ? "block" : "none";
+      ["orders", "videos", "payments", "settings"].forEach(t => {
+        const el = document.getElementById("tab-" + t);
+        if (t === tabName) {
+          el.style.display = "block";
+          el.style.animation = "modalPopIn 0.35s var(--bounce)";
+        } else {
+          el.style.display = "none";
+        }
+      });
     }
 
     async function loadAdminOrders() {
@@ -1631,13 +2061,13 @@
           <td>মোট: <strong>${o.grandTotal}৳</strong><br>পেইড: <span style="color:green">${o.paidAmount}৳</span><br>বাকি: <span style="color:red">${o.dueAmount}৳</span></td>
           <td><strong>${o.methodName || o.method || ''}</strong><br><code>${o.trxId}</code></td>
           <td>
-            <select onchange="updateOrderStatus('${o.id}', this.value)" style="margin-bottom:5px; width:100%;">
-              <option ${o.status.includes('Pending') ? 'selected' : ''}>Pending (৫০% অ্যাডভান্স যাচাই চলছে)</option>
+            <select onchange="updateOrderStatus('${o.id}', this.value)" style="margin-bottom:5px; padding:6px; font-size:0.85rem;">
+              <option ${o.status.includes('Pending') ? 'selected' : ''}>Pending (অ্যাডভান্স যাচাই চলছে)</option>
               <option ${o.status.includes('Working') ? 'selected' : ''}>Working (ভিডিও ও বুস্ট চলছে)</option>
               <option ${o.status.includes('Completed') ? 'selected' : ''}>Completed (ডেলিভারি সম্পন্ন)</option>
             </select>
             <input type="text" value="${o.deliveryLink || ''}" placeholder="ভিডিও Drive Link দিন"
-              onchange="updateDeliveryLink('${o.id}', this.value)" style="padding:4px; width:100%; margin-bottom:4px;">
+              onchange="updateDeliveryLink('${o.id}', this.value)" style="padding:6px; font-size:0.85rem; margin-bottom:5px;">
             <button class="copy-btn" onclick='showInvoice(${JSON.stringify(o)})'>ইনভয়েস</button>
           </td>
         </tr>
@@ -1703,7 +2133,7 @@
 
     function loadAdminPaymentSettings() {
       document.getElementById("adminPaymentEditor").innerHTML = siteSettings.paymentMethods.map((m, i) => `
-        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px; margin-top:10px; padding-bottom:10px; border-bottom:1px dashed #CBD5E1;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:8px; margin-top:10px; padding-bottom:10px; border-bottom:1px dashed #CBD5E1;">
           <input type="text" id="payName_${i}" value="${m.name}" placeholder="মেথডের নাম">
           <input type="text" id="payNum_${i}" value="${m.number}" placeholder="অ্যাকাউন্ট নম্বর">
           <input type="text" id="payNote_${i}" value="${m.note}" placeholder="নোট (যেমন: Send Money)">
@@ -1731,7 +2161,7 @@
       document.getElementById("setAdminPass").value = "";
 
       document.getElementById("adminPkgEditor").innerHTML = siteSettings.packages.map((p, i) => `
-        <div style="display:grid; grid-template-columns: 1fr 1fr 120px; gap:8px; margin-top:8px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-top:8px;">
           <input type="text" id="pkgName_${i}" value="${p.name}">
           <input type="text" id="pkgDur_${i}" value="${p.duration}">
           <input type="number" id="pkgPrice_${i}" value="${p.price}">
@@ -1766,8 +2196,32 @@
       navigator.clipboard.writeText(txt);
       alert("কপি হয়েছে: " + txt);
     }
-    function openModal(id) { document.getElementById(id).style.display = "block"; }
-    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.style.display = "block";
+      requestAnimationFrame(() => m.classList.add("show"));
+      const content = m.querySelector(".modal-content");
+      if (content) {
+        content.style.animation = "none";
+        void content.offsetWidth;
+        content.style.animation = "modalPopIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards";
+      }
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove("show");
+      setTimeout(() => {
+        m.style.display = "none";
+        document.body.style.overflow = "";
+      }, 200);
+    }
+
+    function handleBackdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
 
     // Initial Boot
     (async () => {
