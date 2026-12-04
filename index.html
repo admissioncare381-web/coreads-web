@@ -394,19 +394,7 @@
     .btn-boost-card { background: #EFF6FF; color: var(--blue); border: 1px solid #BFDBFE; }
     .btn-boost-card:hover { background: var(--blue); color: #fff; }
 
-    .coupon-banner {
-      margin-top: 18px;
-      background: var(--navy);
-      color: #fff;
-      padding: 13px 16px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 0.92rem;
-    }
+    .coupon-banner, #couponCodeBanner { display: none !important; }
     .coupon-code {
       background: var(--orange);
       color: #fff;
@@ -778,7 +766,7 @@
       .filter-btn { font-size: 0.78rem; padding: 6px 10px; }
       .demo-grid { grid-template-columns: 1fr; }
       .box-card { padding: 16px 12px; }
-      .coupon-banner { text-align: center; justify-content: center; font-size: 0.86rem; }
+      .coupon-banner, #couponCodeBanner { display: none !important; }
 
       .modal { padding: 6px; }
       .modal-content { margin: 6px auto; padding: 16px 11px; border-radius: 16px; }
@@ -793,6 +781,59 @@
       #invoiceModal { position: absolute; left: 0; top: 0; background: #fff; padding: 0; width: 100%; }
       .no-print, .mobile-bottom-nav, .wa-float { display: none !important; }
     }
+  
+    @keyframes pageSlideEnter {
+      0% { opacity: 0; transform: translateX(34px) translateY(8px) scale(0.985); filter: blur(2px); }
+      65% { opacity: 1; transform: translateX(-3px) translateY(0) scale(1.002); filter: blur(0); }
+      100% { opacity: 1; transform: translateX(0) translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes pageSlideBack {
+      0% { opacity: 0; transform: translateX(-34px) translateY(8px) scale(0.985); filter: blur(2px); }
+      65% { opacity: 1; transform: translateX(3px) translateY(0) scale(1.002); filter: blur(0); }
+      100% { opacity: 1; transform: translateX(0) translateY(0) scale(1); filter: blur(0); }
+    }
+    .page-view.slide-forward {
+      opacity: 1 !important;
+      animation: pageSlideEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+    .page-view.slide-backward {
+      opacity: 1 !important;
+      animation: pageSlideBack 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+    .admin-alert-banner {
+      background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+      border: 2px solid var(--orange);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 18px rgba(243, 112, 33, 0.14);
+    }
+    .status-pill-pending {
+      display: inline-block;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #F59E0B;
+      padding: 3px 9px;
+      border-radius: 50px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .status-pill-approved {
+      display: inline-block;
+      background: #DCFCE7;
+      color: #166534;
+      border: 1px solid #22C55E;
+      padding: 3px 9px;
+      border-radius: 50px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
   </style>
 </head>
 <body>
@@ -983,7 +1024,7 @@
           <div class="form-group">
             <label>কুপন কোড (যদি থাকে)</label>
             <div class="coupon-row">
-              <input type="text" id="couponInput" placeholder="যেমন: CORE10">
+              <input type="text" id="couponInput" placeholder="কুপন কোড লিখুন">
               <button type="button" class="btn btn-dark" style="padding:10px 16px;" onclick="applyCoupon()">Apply</button>
             </div>
           </div>
@@ -1066,6 +1107,18 @@
       </div>
 
       <div id="adminDashboard" style="display:none;">
+        <!-- Live Advance Notification Alert & Work Status Dashboard -->
+        <div class="admin-alert-banner" id="adminLiveAlertBox">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:1.45rem;">🔔</span>
+            <div>
+              <strong style="color:var(--navy); font-size:0.98rem; display:block;" id="adminAlertTitle">নতুন অ্যাডভান্স ও কাজের লাইভ ড্যাশবোর্ড</strong>
+              <small style="color:#7C2D12; font-weight:700;" id="adminAlertSub">কাস্টমার অ্যাডভান্স করলে সাথে সাথে অর্ডার লিস্টে অটো-আপডেট ও নোটিফিকেশন দেখাবে।</small>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="adminWorkStatusChips"></div>
+        </div>
+
         <!-- Live Summary Stats -->
         <div class="admin-stats-grid" id="adminStatsGrid"></div>
 
@@ -1345,6 +1398,76 @@
     </div>
   </div>
 
+
+  <!-- Admin Edit Existing Invoice Modal -->
+  <div id="editInvoiceModal" class="modal" onclick="handleBackdropClose(event, 'editInvoiceModal')">
+    <div class="modal-content" style="max-width:760px;">
+      <button class="close-modal" onclick="closeModal('editInvoiceModal')">&times;</button>
+      <h3 style="color:var(--navy); margin-bottom:10px; padding-right:32px;">✏️ ইনভয়েস এডিট ও নতুন করে জেনারেট করুন</h3>
+      <form id="editInvoiceForm" onsubmit="saveEditedInvoice(event)">
+        <input type="hidden" id="editInvId">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+          <div>
+            <label style="font-size:0.84rem; font-weight:700;">কাস্টমারের নাম / পেজ</label>
+            <input type="text" id="editInvName" class="admin-input" required>
+          </div>
+          <div>
+            <label style="font-size:0.84rem; font-weight:700;">মোবাইল নম্বর</label>
+            <input type="tel" id="editInvPhone" class="admin-input" required>
+          </div>
+          <div>
+            <label style="font-size:0.84rem; font-weight:700;">প্যাকেজের নাম</label>
+            <input type="text" id="editInvPkgName" class="admin-input" required>
+          </div>
+          <div>
+            <label style="font-size:0.84rem; font-weight:700;">প্যাকেজ মূল্য (৳)</label>
+            <input type="number" id="editInvPkgPrice" class="admin-input" required>
+          </div>
+          <div>
+            <label style="font-size:0.84rem; font-weight:700;">বুস্টিং বিবরণ</label>
+            <input type="text" id="editInvBoostText" class="admin-input">
+          </div>
+          <div>
+            <label style="font-size:0.84rem; font-weight:700;">বুস্টিং খরচ (৳)</label>
+            <input type="number" id="editInvBoostCost" class="admin-input" required>
+          </div>
+          <div>
+            <label style="font-size:0.84rem; font-weight:700;">ডিসকাউন্ট (৳)</label>
+            <input type="number" id="editInvDiscount" class="admin-input" required>
+          </div>
+          <div>
+            <label style="font-size:0.84rem; font-weight:700;">মোট বিল (৳)</label>
+            <input type="number" id="editInvGrandTotal" class="admin-input" required>
+          </div>
+          <div>
+            <label style="font-size:0.84rem; font-weight:700;">অ্যাডভান্স / পেইড (৳)</label>
+            <input type="number" id="editInvPaid" class="admin-input" required>
+          </div>
+          <div>
+            <label style="font-size:0.84rem; font-weight:700;">পেমেন্ট মাধ্যম</label>
+            <select id="editInvMethod" class="admin-input"></select>
+          </div>
+          <div>
+            <label style="font-size:0.84rem; font-weight:700;">Transaction ID</label>
+            <input type="text" id="editInvTrx" class="admin-input">
+          </div>
+          <div>
+            <label style="font-size:0.84rem; font-weight:700;">স্ট্যাটাস</label>
+            <input type="text" id="editInvStatus" class="admin-input">
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label style="font-size:0.84rem; font-weight:700;">নোট / বিবরণ</label>
+          <input type="text" id="editInvNote" class="admin-input">
+        </div>
+        <div style="margin-top:14px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+          <button type="button" class="btn btn-dark" onclick="closeModal('editInvoiceModal')">বাতিল</button>
+          <button type="submit" class="btn btn-primary">💾 ইনভয়েস আপডেট ও জেনারেট করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Floating WhatsApp Button -->
   <a id="floatWaLink" href="https://wa.me/8801985990644" target="_blank" class="wa-float">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
@@ -1538,6 +1661,7 @@
       document.getElementById("couponPctDisplay").innerText = `${siteSettings.couponPercent}% ছাড়`;
       document.getElementById("couponCodeBanner").innerText = siteSettings.couponCode;
       document.getElementById("minDollarLabel").innerText = siteSettings.minDollar;
+      syncCouponVisibility();
 
       const bContainer = document.getElementById("heroSlidesContainer");
       const bDots = document.getElementById("bannerDots");
@@ -1589,18 +1713,26 @@
       if (Math.abs(diff) > 45) changeBannerSlide(diff < 0 ? 1 : -1);
     }
 
+    const pageOrderList = ["home", "demos", "packages", "reviews", "order"];
+    let lastPageIndex = 0;
+
     function triggerPagePop(targetId) {
       const targetEl = document.getElementById(targetId);
       if (!targetEl) return;
+      const nextIdx = pageOrderList.indexOf(targetId);
+      const isBack = (nextIdx !== -1 && nextIdx < lastPageIndex);
+      if (nextIdx !== -1) lastPageIndex = nextIdx;
+
       document.querySelectorAll(".mob-nav-item").forEach(el => el.classList.toggle("active", el.dataset.target === targetId));
-      targetEl.classList.remove("pop-trigger");
+      targetEl.classList.remove("pop-trigger", "slide-forward", "slide-backward");
       void targetEl.offsetWidth;
-      targetEl.classList.add("in-view", "pop-trigger");
+      targetEl.classList.add("in-view", isBack ? "slide-backward" : "slide-forward");
+
       const cards = targetEl.querySelectorAll(".pkg-card, .cat-tile, .box-card, .demo-showcase-card, .review-card");
       cards.forEach((card, i) => {
         card.style.animation = "none";
         void card.offsetWidth;
-        card.style.animation = `cardPopUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) ${Math.min(i * 0.05, 0.35)}s backwards`;
+        card.style.animation = `cardPopUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(i * 0.05, 0.32)}s backwards`;
       });
     }
 
@@ -1863,20 +1995,54 @@
 
     function setBoostDollar(val) { document.getElementById("boostDollars").value = val; calculateTotal(true); }
 
+
+    function syncCouponVisibility() {
+      const couponBannerEl = document.querySelector(".coupon-banner");
+      if (couponBannerEl) {
+        couponBannerEl.style.setProperty("display", "none", "important");
+      }
+      const codeEl = document.getElementById("couponCodeBanner");
+      if (codeEl) {
+        codeEl.style.setProperty("display", "none", "important");
+      }
+      const couponFormGroup = document.getElementById("couponFormGroup") || document.getElementById("couponInput")?.closest(".form-group");
+      if (couponFormGroup) {
+        couponFormGroup.style.setProperty("display", "block", "important");
+        couponFormGroup.style.setProperty("visibility", "visible", "important");
+      }
+    }
+
     function applyCoupon() {
       const code = document.getElementById("couponInput").value.trim().toUpperCase();
       const validCode = (siteSettings.couponCode || "CORE10").toUpperCase();
+      if (!code) {
+        alert("কুপন কোড লিখুন!");
+        return;
+      }
       if (code === validCode) {
         discountPercent = Number(siteSettings.couponPercent || 10);
-        alert(`অভিনন্দন! ${validCode} কুপনে প্যাকেজ মূল্যের ওপর ${discountPercent}% ডিসকাউন্ট যুক্ত হয়েছে।`);
+        alert(`অভিনন্দন! ${validCode} কুপন কোড ব্যবহার করায় প্যাকেজ মূল্যের ওপর ${discountPercent}% ডিসকাউন্ট যুক্ত হয়েছে।`);
       } else {
         discountPercent = 0;
-        alert(`সঠিক কুপন কোড দিন (যেমন: ${validCode})`);
+        alert("সঠিক কুপন কোড দিন।");
       }
-      calculateTotal(true);
+      calculateTotal(false);
+    }
+
+    function checkCouponInputState() {
+      const inp = document.getElementById("couponInput");
+      if (!inp) return;
+      const val = inp.value.trim().toUpperCase();
+      const validCode = (siteSettings.couponCode || "CORE10").toUpperCase();
+      if (!val) {
+        discountPercent = 0;
+      } else if (val === validCode) {
+        discountPercent = Number(siteSettings.couponPercent || 10);
+      }
     }
 
     function onCustomAdvanceInput(val, grandTotal) {
+      checkCouponInputState();
       if (val === "") {
         customAdvanceValue = 0;
       } else {
@@ -1892,6 +2058,7 @@
         const pct = Math.round((customAdvanceValue / grandTotal) * 100);
         pctBadge.innerText = `(${pct}% পেমেন্ট)`;
       }
+      syncCouponVisibility();
     }
 
     function setAdvancePreset(mode, grandTotal) {
@@ -1954,6 +2121,7 @@
         </div>
       `;
 
+      syncCouponVisibility();
       return { pkgName: `${pkg.name} (${pkg.duration})`, pkgPrice, boostEnabled, boostDollars, boostCost, discount, grandTotal, advanceAmount, dueAmount };
     }
 
@@ -1991,6 +2159,49 @@
       return `https://wa.me/${dest.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(msg)}`;
     }
 
+    const liveChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("coreads_live_orders_v1") : null;
+    if (liveChannel) {
+      liveChannel.onmessage = (ev) => {
+        if (ev.data && Array.isArray(ev.data.orders)) {
+          cachedAdminOrders = ev.data.orders;
+          saveLocalOrders(cachedAdminOrders);
+          if (isAdminLoggedIn) {
+            updateAdminStats(cachedAdminOrders);
+            renderAdminWorkDashboard(cachedAdminOrders, ev.data.latestOrder || null);
+            renderAdminOrdersTable();
+          }
+        }
+      };
+    }
+
+    function renderAdminWorkDashboard(orders, latestOrder = null) {
+      const pendingCount = orders.filter(o => !o.approved && (o.status || "").includes("Pending")).length;
+      const approvedCount = orders.filter(o => o.approved || (o.status || "").includes("Approved") || (o.status || "").includes("Working") || (o.status || "").includes("Completed")).length;
+      const workingCount = orders.filter(o => (o.status || "").includes("Working")).length;
+      const completedCount = orders.filter(o => (o.status || "").includes("Completed")).length;
+
+      const titleEl = document.getElementById("adminAlertTitle");
+      const subEl = document.getElementById("adminAlertSub");
+      const chipsEl = document.getElementById("adminWorkStatusChips");
+
+      if (latestOrder) {
+        titleEl.innerText = `🔔 নতুন অ্যাডভান্স নোটিফিকেশন! ${latestOrder.name} — ${latestOrder.paidAmount}৳ অ্যাডভান্স করেছেন`;
+        subEl.innerText = `Invoice ID: ${latestOrder.id} | প্যাকেজ: ${latestOrder.pkgName} | TrxID: ${latestOrder.trxId} | এখন অ্যাপ্রুভ করলে কাস্টমার ইনভয়েস পাবেন।`;
+      } else {
+        titleEl.innerText = `🔔 লাইভ অ্যাডভান্স নোটিফিকেশন ও কাজের অবস্থা ড্যাশবোর্ড`;
+        subEl.innerText = `মোট ${orders.length}টি অর্ডার • ${pendingCount}টি পেন্ডিং অ্যাপ্রুভাল • ${workingCount}টি কাজ চলমান • ${completedCount}টি সম্পন্ন`;
+      }
+
+      if (chipsEl) {
+        chipsEl.innerHTML = `
+          <span class="status-pill-pending">⏳ পেন্ডিং: ${pendingCount}</span>
+          <span class="status-pill-approved">✅ অ্যাপ্রুভড: ${approvedCount}</span>
+          <span class="copy-btn" style="background:var(--blue);">⚙️ চলমান কাজ: ${workingCount}</span>
+          <span class="copy-btn" style="background:var(--success);">🏁 সম্পন্ন: ${completedCount}</span>
+        `;
+      }
+    }
+
     async function submitOrder(e) {
       e.preventDefault();
       const boostEnabled = document.getElementById("enableBoost").checked;
@@ -2011,7 +2222,7 @@
 
       const btn = document.getElementById("submitOrderBtn");
       btn.disabled = true;
-      btn.innerText = "ইনভয়েস তৈরি হচ্ছে...";
+      btn.innerText = "অর্ডার ও অ্যাডভান্স পাঠানো হচ্ছে...";
 
       const payObj = siteSettings.paymentMethods.find(m => m.id === selectedPayId) || siteSettings.paymentMethods[0];
 
@@ -2034,17 +2245,64 @@
         methodColor: payObj.themeColor || "#0B1D36",
         trxId: document.getElementById("trxId").value.trim(),
         note: document.getElementById("orderNote").value.trim(),
-        status: `Pending (${finalPaid}৳ অ্যাডভান্স যাচাই চলছে)`,
+        approved: false,
+        status: `Pending (${finalPaid}৳ অ্যাডভান্স — অ্যাডমিন অ্যাপ্রুভাল অপেক্ষমান)`,
         deliveryLink: "",
-        date: new Date().toLocaleDateString("bn-BD")
+        date: new Date().toLocaleDateString("bn-BD"),
+        createdAt: new Date().toLocaleTimeString("bn-BD")
       };
 
+      syncCouponVisibility();
+      // Instant local update + order list auto-refresh
       const orders = getLocalOrders();
       orders.unshift(orderData);
       saveLocalOrders(orders);
-      await pushCloudData({ orders });
+      cachedAdminOrders = orders;
 
-      showInvoice(orderData);
+      if (liveChannel) {
+        liveChannel.postMessage({ orders, latestOrder: orderData });
+      }
+
+      if (isAdminLoggedIn) {
+        updateAdminStats(orders);
+        renderAdminWorkDashboard(orders, orderData);
+        renderAdminOrdersTable();
+      }
+
+      // Sync to cloud in background/await so list stays updated everywhere
+      pushCloudData({ orders, latestAdvanceAlert: orderData });
+
+      // Show Pending Confirmation to Customer (Invoice unlocks once Admin Approves!)
+      document.getElementById("invoiceContent").innerHTML = `
+        <div class="invoice-box" style="border-color:#F59E0B;">
+          <div class="inv-header" style="border-bottom-color:#F59E0B;">
+            <div class="inv-brand">
+              <img src="${siteSettings.logoData || DEFAULT_LOGO_DATA}" alt="${siteSettings.brandName} Logo">
+              <div>
+                <h2 style="color:var(--navy); font-family:'Plus Jakarta Sans',sans-serif; line-height:1.1; font-size:1.25rem;">${siteSettings.brandName}</h2>
+                <p style="font-size:0.78rem; color:var(--orange); font-weight:700;">${siteSettings.brandSub.toUpperCase()}</p>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <span class="status-pill-pending">⏳ PENDING APPROVAL</span>
+              <p style="margin-top:5px; font-size:0.9rem;"><strong>Order ID:</strong> ${orderData.id}</p>
+            </div>
+          </div>
+          <div style="background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:12px; padding:16px; text-align:center;">
+            <h3 style="color:#92400E; margin-bottom:8px;">✅ আপনার ${finalPaid}৳ অ্যাডভান্স পেমেন্ট রিকোয়েস্ট জমা হয়েছে!</h3>
+            <p style="color:#334155; font-size:0.94rem; margin-bottom:10px;">
+              আপনার অর্ডারটি অ্যাডমিন ড্যাশবোর্ডের অর্ডার লিস্টে যুক্ত হয়েছে এবং বর্তমানে <strong>Pending</strong> অবস্থায় আছে।
+              অ্যাডমিন আপনার পেমেন্ট যাচাই করে <strong>Approve</strong> করার সাথে সাথেই আপনি অফিশিয়াল <strong>ইনভয়েস</strong> পেয়ে যাবেন।
+            </p>
+            <p style="font-size:0.86rem; color:var(--navy);">
+              <strong>কাস্টমার:</strong> ${orderData.name} (${orderData.phone}) &nbsp;|&nbsp; <strong>মোট বিল:</strong> ${orderData.grandTotal}৳ &nbsp;|&nbsp; <strong>অ্যাডভান্স:</strong> ${finalPaid}৳ &nbsp;|&nbsp; <strong>বাকি:</strong> ${finalDue}৳
+            </p>
+          </div>
+        </div>
+      `;
+      document.getElementById("sendInvWhatsAppBtn").href = buildWhatsAppInvoiceUrl(orderData);
+      openModal("invoiceModal");
+      showToastBadge(`নতুন ${finalPaid}৳ অ্যাডভান্স অর্ডার (${orderData.id}) লিস্টে যুক্ত হয়েছে!`);
 
       e.target.reset();
       document.getElementById("boostInputWrap").style.display = "none";
@@ -2129,7 +2387,10 @@
             </tbody>
           </table>
 
-          <p style="margin-top:14px; font-size:0.82rem; color:var(--muted); text-align:center;">
+          <div style="margin-top:14px; background:#FFF7ED; border:2px solid var(--orange); border-radius:10px; padding:10px 12px; text-align:center;">
+            <strong style="color:#9A3412; font-size:0.96rem;">পরবর্তী অর্ডার হতে ${siteSettings.couponCode || 'CORE10'} কুপন কোড ব্যবহার করলে ${siteSettings.couponPercent || 10}% ডিসকাউন্ট পাবেন।</strong>
+          </div>
+          <p style="margin-top:10px; font-size:0.82rem; color:var(--muted); text-align:center;">
             ধন্যবাদ ${siteSettings.brandName}-এর সাথে থাকার জন্য! অর্ডার ট্র্যাক করতে ভিজিট করুন: <strong>${siteSettings.domain}</strong>
           </p>
         </div>
@@ -2162,8 +2423,11 @@
           </div>
           <p style="margin-top:6px;">প্যাকেজ: <strong>${o.pkgName}</strong> | বুস্টিং: <strong>${o.boostText}</strong></p>
           <p>মোট প্যাকেজ: <strong>${o.grandTotal}৳</strong> | পেমেন্ট করেছেন: <strong style="color:var(--success);">${o.paidAmount}৳</strong> | বাকি থাকলো: <strong style="color:var(--danger);">${o.dueAmount}৳</strong></p>
-          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-dark" style="padding:7px 14px; font-size:0.86rem;" onclick='showInvoice(${JSON.stringify(o)})'>📄 ইনভয়েস</button>
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            ${(o.approved || !(o.status || '').includes('Pending'))
+              ? `<button class="btn btn-dark" style="padding:7px 14px; font-size:0.86rem;" onclick='showInvoiceById("${o.id}")'>📄 ইনভয়েস দেখুন</button>`
+              : `<span class="status-pill-pending">⏳ অ্যাডমিন অ্যাপ্রুভ করলে ইনভয়েস পাবেন (Pending)</span>`
+            }
             <a href="${buildWhatsAppInvoiceUrl(o)}" target="_blank" class="btn btn-wa" style="padding:7px 14px; font-size:0.86rem;">📲 WhatsApp</a>
             ${o.deliveryLink ? `<a href="${o.deliveryLink}" target="_blank" class="btn btn-primary" style="padding:7px 14px; font-size:0.86rem;">🎬 ভিডিও ডাউনলোড</a>` : ''}
           </div>
@@ -2233,11 +2497,24 @@
     // --- Tab 1: Orders (Full Edit / Delete / Invoice) ---
     let cachedAdminOrders = [];
     async function loadAdminOrders() {
-      const cloud = await fetchCloudData();
-      cachedAdminOrders = (cloud && cloud.orders && cloud.orders.length) ? cloud.orders : getLocalOrders();
-      saveLocalOrders(cachedAdminOrders);
+      const localList = getLocalOrders();
+      cachedAdminOrders = localList;
       updateAdminStats(cachedAdminOrders);
+      renderAdminWorkDashboard(cachedAdminOrders);
       renderAdminOrdersTable();
+
+      const cloud = await fetchCloudData();
+      if (cloud && Array.isArray(cloud.orders) && cloud.orders.length) {
+        const mergedMap = new Map();
+        [...localList, ...cloud.orders].forEach(item => {
+          if (item && item.id) mergedMap.set(item.id, item);
+        });
+        cachedAdminOrders = Array.from(mergedMap.values());
+        saveLocalOrders(cachedAdminOrders);
+        updateAdminStats(cachedAdminOrders);
+        renderAdminWorkDashboard(cachedAdminOrders);
+        renderAdminOrdersTable();
+      }
     }
 
     function renderAdminOrdersTable() {
@@ -2283,7 +2560,12 @@
             <input type="text" value="${o.deliveryLink || ''}" placeholder="ভিডিও Drive Link দিন"
               onchange="editOrderField('${o.id}', 'deliveryLink', this.value)" style="padding:5px; font-size:0.82rem; margin-bottom:6px;">
             <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              ${!o.approved
+                ? `<button class="copy-btn" style="background:var(--success);" onclick="approveOrderInstant('${o.id}')">✅ অ্যাপ্রুভ ও ইনভয়েস</button>`
+                : `<span class="status-pill-approved">✔ Approved</span>`
+              }
               <button class="copy-btn" onclick='showInvoiceById("${o.id}")'>🧾 ইনভয়েস</button>
+              <button class="copy-btn" style="background:var(--blue);" onclick='openEditInvoiceModal("${o.id}")'>✏️ এডিট</button>
               <a href='${buildWhatsAppInvoiceUrl(o, o.phone)}' target="_blank" class="copy-btn" style="background:var(--wa-green); text-decoration:none;">📲 WA</a>
               <button class="copy-btn" style="background:var(--danger);" onclick="deleteOrder('${o.id}')">🗑 ডিলিট</button>
             </div>
@@ -2292,9 +2574,104 @@
       `).join("");
     }
 
+
+    function openEditInvoiceModal(id) {
+      const ord = cachedAdminOrders.find(o => o.id === id) || getLocalOrders().find(o => o.id === id);
+      if (!ord) return;
+      document.getElementById("editInvId").value = ord.id;
+      document.getElementById("editInvName").value = ord.name || "";
+      document.getElementById("editInvPhone").value = ord.phone || "";
+      document.getElementById("editInvPkgName").value = ord.pkgName || "";
+      document.getElementById("editInvPkgPrice").value = ord.pkgPrice ?? 0;
+      document.getElementById("editInvBoostText").value = ord.boostText || "নেই";
+      document.getElementById("editInvBoostCost").value = ord.boostCost ?? 0;
+      document.getElementById("editInvDiscount").value = ord.discount ?? 0;
+      document.getElementById("editInvGrandTotal").value = ord.grandTotal ?? 0;
+      document.getElementById("editInvPaid").value = ord.paidAmount ?? 0;
+      document.getElementById("editInvTrx").value = ord.trxId || "";
+      document.getElementById("editInvStatus").value = ord.status || "";
+      document.getElementById("editInvNote").value = ord.note || "";
+
+      const sel = document.getElementById("editInvMethod");
+      sel.innerHTML = siteSettings.paymentMethods.map(m =>
+        `<option value="${m.id}" ${m.id === ord.methodId ? 'selected' : ''}>${m.name} — ${m.number}</option>`
+      ).join("");
+
+      openModal("editInvoiceModal");
+    }
+
+    async function saveEditedInvoice(e) {
+      e.preventDefault();
+      const id = document.getElementById("editInvId").value;
+      const grandTotal = Math.max(0, Number(document.getElementById("editInvGrandTotal").value) || 0);
+      const paidAmount = Math.max(0, Number(document.getElementById("editInvPaid").value) || 0);
+      const dueAmount = Math.max(0, grandTotal - paidAmount);
+      const methodId = document.getElementById("editInvMethod").value;
+      const payObj = siteSettings.paymentMethods.find(m => m.id === methodId) || siteSettings.paymentMethods[0];
+
+      let updatedOrder = null;
+      cachedAdminOrders = cachedAdminOrders.map(o => {
+        if (o.id !== id) return o;
+        updatedOrder = {
+          ...o,
+          name: document.getElementById("editInvName").value.trim(),
+          phone: document.getElementById("editInvPhone").value.trim(),
+          pkgName: document.getElementById("editInvPkgName").value.trim(),
+          pkgPrice: Math.max(0, Number(document.getElementById("editInvPkgPrice").value) || 0),
+          boostText: document.getElementById("editInvBoostText").value.trim(),
+          boostCost: Math.max(0, Number(document.getElementById("editInvBoostCost").value) || 0),
+          discount: Math.max(0, Number(document.getElementById("editInvDiscount").value) || 0),
+          grandTotal,
+          paidAmount,
+          dueAmount,
+          methodId: payObj.id,
+          methodName: payObj.name,
+          methodNumber: payObj.number,
+          methodLogo: payObj.logo,
+          methodColor: payObj.themeColor || "#0B1D36",
+          trxId: document.getElementById("editInvTrx").value.trim(),
+          status: document.getElementById("editInvStatus").value.trim(),
+          note: document.getElementById("editInvNote").value.trim(),
+          approved: true
+        };
+        return updatedOrder;
+      });
+
+      saveLocalOrders(cachedAdminOrders);
+      updateAdminStats(cachedAdminOrders);
+      renderAdminWorkDashboard(cachedAdminOrders);
+      renderAdminOrdersTable();
+      if (liveChannel) liveChannel.postMessage({ orders: cachedAdminOrders });
+      await pushCloudData({ orders: cachedAdminOrders });
+
+      closeModal("editInvoiceModal");
+      if (updatedOrder) {
+        showInvoice(updatedOrder);
+        showToastBadge(`ইনভয়েস ${id} আপডেট ও জেনারেট হয়েছে!`);
+      }
+    }
+
     function showInvoiceById(id) {
       const ord = cachedAdminOrders.find(o => o.id === id) || getLocalOrders().find(o => o.id === id);
       if (ord) showInvoice(ord);
+    }
+
+
+    async function approveOrderInstant(id) {
+      cachedAdminOrders = cachedAdminOrders.map(o => {
+        if (o.id !== id) return o;
+        const nextStatus = (o.status && !o.status.includes("Pending")) ? o.status : "Approved (অ্যাডভান্স অ্যাপ্রুভড • কাজ শুরু)";
+        return { ...o, approved: true, status: nextStatus };
+      });
+      saveLocalOrders(cachedAdminOrders);
+      updateAdminStats(cachedAdminOrders);
+      renderAdminWorkDashboard(cachedAdminOrders);
+      renderAdminOrdersTable();
+      if (liveChannel) liveChannel.postMessage({ orders: cachedAdminOrders });
+      await pushCloudData({ orders: cachedAdminOrders });
+      showToastBadge(`অর্ডার ${id} অ্যাপ্রুভ হয়েছে ও ইনভয়েস চালু হয়েছে!`);
+      const approvedOrd = cachedAdminOrders.find(o => o.id === id);
+      if (approvedOrd) showInvoice(approvedOrd);
     }
 
     async function editOrderField(id, field, val) {
