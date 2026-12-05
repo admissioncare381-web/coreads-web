@@ -1552,16 +1552,35 @@
     async function saveSingleOrderToFirebase(orderObj, options = { strict: false }) {
       if (!orderObj || !orderObj.id) return false;
       const safeKey = String(orderObj.id).replace(/[^a-zA-Z0-9_-]/g, "_");
-      const res = await fetch(`${FIREBASE_DB_BASE}/orders/${safeKey}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(orderObj)
-      });
-      if (!res.ok) {
-        if (options.strict) throw new Error("Firebase সেভ ব্যর্থ হয়েছে (Status: " + res.status + ")");
+      const cleanPayload = JSON.parse(JSON.stringify(orderObj));
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 7000);
+      try {
+        const res = await fetch(`${FIREBASE_DB_BASE}/orders/${safeKey}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(cleanPayload),
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (!res.ok) {
+          const errTxt = await res.text().catch(() => "");
+          if (options.strict) {
+            throw new Error(`Firebase রাইট ব্যর্থ (HTTP ${res.status}): ${errTxt || "Firebase Rules চেক করুন"}`);
+          }
+          return false;
+        }
+        return true;
+      } catch (err) {
+        clearTimeout(timeoutId);
+        if (options.strict) {
+          if (err.name === "AbortError") {
+            throw new Error("নেটওয়ার্ক বা Firebase সংযোগে বেশি সময় লাগছে। ইন্টারনেট চেক করে আবার চেষ্টা করুন।");
+          }
+          throw err;
+        }
         return false;
       }
-      return true;
     }
 
     async function deleteSingleOrderFromFirebase(orderId) {
@@ -3365,6 +3384,27 @@
         if (!isAdminLoggedIn) syncAllFromCentralCloud();
       }, 10000);
     })();
+  
+    document.addEventListener("DOMContentLoaded", function() {
+      const ordForm = document.getElementById("orderForm");
+      if (ordForm && !ordForm.dataset.boundSubmit) {
+        ordForm.dataset.boundSubmit = "1";
+        ordForm.addEventListener("submit", function(ev) {
+          submitOrder(ev);
+        });
+      }
+      const subBtn = document.getElementById("submitOrderBtn");
+      if (subBtn && ordForm && !subBtn.dataset.boundClick) {
+        subBtn.dataset.boundClick = "1";
+        subBtn.addEventListener("click", function(ev) {
+          if (ordForm.checkValidity()) {
+            ev.preventDefault();
+            submitOrder(ev);
+          }
+        });
+      }
+    });
+
   </script>
 </body>
 </html>
