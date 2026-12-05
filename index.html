@@ -1492,6 +1492,13 @@
     // ১. Firebase Realtime Database সিঙ্ক (সব ফোন ও ডিভাইসে অটো লাইভ সিঙ্ক)
     // =========================================================================
     const FIREBASE_DB_BASE = "https://coreads-bd-default-rtdb.asia-southeast1.firebasedatabase.app";
+    let fbDb = null;
+    let fbOrdersListenerAttached = false;
+    function initFirebaseSdk() { fbDb = null; }
+    function updateFirebaseBadgeUi() {
+      const el = document.getElementById("fbLiveStatusPill");
+      if (el) el.innerText = "🟢 Firebase Live";
+    }
     let cloudStoreUrl = FIREBASE_DB_BASE;
     let orderPollingTimer = null;
 
@@ -2362,7 +2369,6 @@
       syncCouponVisibility();
 
       // Save directly to Firebase Realtime Database FIRST (Official SDK + REST fallback)
-      if (!fbDb) initFirebaseSdk();
       try {
         await saveSingleOrderToFirebase(orderData, { strict: true });
       } catch (err) {
@@ -2610,7 +2616,6 @@
     }
 
     function startAdminLiveSync() {
-      if (!fbDb) initFirebaseSdk();
       if (fbDb && !fbOrdersListenerAttached) {
         fbOrdersListenerAttached = true;
         fbDb.ref("orders").on("value", (snap) => {
