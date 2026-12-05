@@ -1701,6 +1701,7 @@
         { id: "standard", name: "🎬 STANDARD", duration: "৫০–৫৫ সেকেন্ড", price: 999, popular: true, features: ["AI মডেল ও প্রোডাক্ট ভিজ্যুয়াল", "প্রিমিয়াম মোশন গ্রাফিক্স", "প্রফেশনাল স্ক্রিপ্ট ও ভয়েসওভার", "4K আল্ট্রা HD কোয়ালিটি ও ১ দিনে ডেলিভারি"] },
         { id: "premium", name: "🎬 PREMIUM", duration: "০–৯০ সেকেন্ড", price: 1499, popular: false, features: ["বিস্তারিত স্টোরিটেলিং ও AI মডেল", "অ্যাডভান্সড মোশন গ্রাফিক্স", "প্রফেশনাল স্ক্রিপ্ট ও ভয়েসওভার", "4K আল্ট্রা HD কোয়ালিটি ও ১ দিনে ডেলিভারি"] },
         { id: "combo", name: "🎬 COMBO OFFER", duration: "৪টি Basic / ৩টি Standard", price: 2500, popular: false, features: ["৪টি Basic অথবা ৩টি Standard ভিডিও", "AI মডেল, মোশন গ্রাফিক্স ও ভিজ্যুয়াল", "সব ভিডিওতে স্ক্রিপ্ট ও ভয়েসওভার", "4K আল্ট্রা HD ও অগ্রাধিকার ডেলিভারি"] },
+        { id: "poster_page_combo", name: "🎨 পোস্টার ও পেইজ সেটআপ", duration: "পোস্টার ৩০০৳/পিস • পেইজ ১৫০০৳+", price: 1500, popular: false, features: ["পোস্টার ডিজাইন: ৩০০৳ প্রতি পিস", "পেইজ ম্যানেজমেন্ট ও পেজ সেটআপ: ১৫০০৳ হতে শুরু", "লোগো, ব্যানার, ফন্ট ও ইনবক্স/গ্রোথ সাপোর্ট", "হাই-রেজোলিউশন ডেলিভারি ও দ্রুত সাপোর্ট"] },
         { id: "boost_only", name: "🚀 শুধু বুস্টিং (BOOST ONLY)", duration: "সর্বনিম্ন $10 থেকে", price: 0, isBoostOnly: true, popular: false, features: ["নিজের ভিডিও/পোস্টে সরাসরি বুস্ট", "টার্গেটেড অডিয়েন্স ও লোকেশন সেটআপ", "১ ডলার = ১৫০৳ রেট (সর্বনিম্ন $10)", "লাইভ ক্যাম্পেইন সাপোর্ট ও ইনভয়েস"] }
       ]
     };
@@ -1752,8 +1753,20 @@
       paymentMethods: savedSettings.paymentMethods || defaultSettings.paymentMethods,
       packages: (() => {
         const baseList = Array.isArray(savedSettings.packages) && savedSettings.packages.length ? savedSettings.packages : defaultSettings.packages;
-        const hasBoostOnly = baseList.some(p => p && (p.id === "boost_only" || p.isBoostOnly));
-        return hasBoostOnly ? baseList : [...baseList, defaultSettings.packages[defaultSettings.packages.length - 1]];
+        const mergedList = [...baseList];
+        // Remove old split entries if present in saved localStorage
+        for (let i = mergedList.length - 1; i >= 0; i--) {
+          if (mergedList[i] && (mergedList[i].id === "poster_design" || mergedList[i].id === "page_setup")) {
+            mergedList.splice(i, 1);
+          }
+        }
+        ["poster_page_combo", "boost_only"].forEach(reqId => {
+          if (!mergedList.some(p => p && p.id === reqId)) {
+            const found = defaultSettings.packages.find(d => d.id === reqId);
+            if (found) mergedList.push(found);
+          }
+        });
+        return mergedList;
       })()
     };
 
@@ -1899,23 +1912,28 @@
       ).join("");
 
       const grid = document.getElementById("packagesGrid");
-      grid.innerHTML = siteSettings.packages.map((p, idx) => `
-        <div class="pkg-card ${p.popular ? 'popular' : ''}">
+      grid.innerHTML = siteSettings.packages.map((p, idx) => {
+        const isComboCard = (p.id === "poster_page_combo");
+        const orderAction = isComboCard ? `openPosterPagePopup(${idx}, false)` : `selectPackage(${idx}, false)`;
+        const boostAction = isComboCard ? `openPosterPagePopup(${idx}, true)` : `selectPackage(${idx}, true)`;
+        const cardClickAttr = isComboCard ? `onclick="openPosterPagePopup(${idx}, false)" style="cursor:pointer;"` : ``;
+        return `
+        <div class="pkg-card ${p.popular ? 'popular' : ''}" ${cardClickAttr}>
           ${p.popular ? '<span class="popular-tag">জনপ্রিয়</span>' : ''}
           <div>
             <div class="pkg-name">${p.name}</div>
             <div class="pkg-duration">${p.duration}</div>
-            <div class="pkg-price">${(p.id === "boost_only" || p.isBoostOnly) ? `$${minD}+ <small>(${minD * rate}৳+)</small>` : `${p.price}৳ <small>/ প্যাকেজ</small>`}</div>
+            <div class="pkg-price">${(p.id === "boost_only" || p.isBoostOnly) ? `$${minD}+ <small>(${minD * rate}৳+)</small>` : (isComboCard ? `৩০০৳ <small>/ পিস • ১৫০০৳+</small>` : `${p.price}৳ <small>/ প্যাকেজ</small>`)}</div>
             <ul class="pkg-features">
               ${(p.features || []).map(f => `<li>${f}</li>`).join("")}
             </ul>
             <div class="pkg-boost-pill">
-              🚀 বুস্টিং: $${minD} থেকে • ${rate}৳/ডলার
+              ${isComboCard ? `✨ ক্লিক করে পোস্টার বা পেইজ সেটআপ বেছে নিন` : `🚀 বুস্টিং: $${minD} থেকে • ${rate}৳/ডলার`}
             </div>
           </div>
-<div class="pkg-btn-row">${(p.id === "boost_only" || p.isBoostOnly) ? `<button class="btn btn-primary" style="grid-column:1 / -1;" onclick="selectPackage(${idx}, true)">🚀 শুধু বুস্টিং অর্ডার করুন</button>` : `<button class="btn btn-primary" onclick="selectPackage(${idx}, false)">অর্ডার করুন</button><button class="btn btn-boost-card" onclick="selectPackage(${idx}, true)">🚀 বুস্টসহ</button>`}</div>
+<div class="pkg-btn-row" onclick="event.stopPropagation();">${(p.id === "boost_only" || p.isBoostOnly) ? `<button class="btn btn-primary" style="grid-column:1 / -1;" onclick="selectPackage(${idx}, true)">🚀 শুধু বুস্টিং অর্ডার করুন</button>` : `<button class="btn btn-primary" onclick="${orderAction}">${isComboCard ? 'ভেতরে দেখুন ও বাছুন' : 'অর্ডার করুন'}</button><button class="btn btn-boost-card" onclick="${boostAction}">🚀 বুস্টসহ</button>`}</div>
         </div>
-      `).join("");
+      `}).join("");
 
       const select = document.getElementById("pkgSelect");
       select.innerHTML = siteSettings.packages.map((p, idx) =>
@@ -2205,7 +2223,24 @@
       const pkgIdx = parseInt(document.getElementById("pkgSelect").value || 0);
       const pkg = siteSettings.packages[pkgIdx] || siteSettings.packages[0];
       const isBoostOnly = Boolean(pkg && (pkg.id === "boost_only" || pkg.isBoostOnly));
-      const pkgPrice = isBoostOnly ? 0 : Number(pkg.price || 0);
+      const isPosterPageCombo = Boolean(pkg && pkg.id === "poster_page_combo");
+      let activePkgLabel = `${pkg.name} (${pkg.duration})`;
+      let pkgPrice = isBoostOnly ? 0 : Number(pkg.price || 0);
+      if (isPosterPageCombo) {
+        const choice = window.selectedPosterPageChoice || (window.activePopupChoiceType === "page_setup"
+          ? { type: "page_setup", price: 1500 }
+          : { type: "poster", qty: 1, unitPrice: 300 });
+        if (choice.type === "page_setup") {
+          const setupP = Number(choice.price || 1500);
+          pkgPrice = setupP;
+          activePkgLabel = `📱 পেইজ ম্যানেজমেন্ট ও পেইজ সেটআপ (${setupP}৳ হতে শুরু)`;
+        } else {
+          const pcs = Math.max(1, Number(choice.qty || 1));
+          const unitP = Number(choice.unitPrice || 300);
+          pkgPrice = pcs * unitP;
+          activePkgLabel = `🎨 পোস্টার ডিজাইন (${unitP}৳ × ${pcs} পিস)`;
+        }
+      }
 
       const boostCheckbox = document.getElementById("enableBoost");
       const boostInputWrap = document.getElementById("boostInputWrap");
@@ -2238,24 +2273,31 @@
         }
       }
 
-      // Coupon code never applies to boosting; only applies to video packages (not boost-only)
+      const isFullPayOnly = Boolean(isBoostOnly || isPosterPageCombo);
       const effectiveDiscountPct = isBoostOnly ? 0 : discountPercent;
       const discount = isBoostOnly ? 0 : Math.round((pkgPrice * effectiveDiscountPct) / 100);
       const grandTotal = Math.max(0, (pkgPrice - discount) + boostCost);
 
-      // For Boost Only, 100% full payment is required upfront; otherwise default advance applies
-      const defaultAdvance = isBoostOnly
+      // For Boost Only and Poster & Page Setup, 100% full payment is required upfront (no 50% or custom advance)
+      const defaultAdvance = isFullPayOnly
         ? grandTotal
         : Math.ceil((grandTotal * Number(siteSettings.advancePercent)) / 100);
 
-      const advanceAmount = isBoostOnly
+      const advanceAmount = isFullPayOnly
         ? grandTotal
         : ((customAdvanceValue !== null) ? Math.min(grandTotal, Math.max(0, customAdvanceValue)) : defaultAdvance);
       const dueAmount = Math.max(0, grandTotal - advanceAmount);
       const currentPct = grandTotal > 0 ? Math.round((advanceAmount / grandTotal) * 100) : 0;
 
+      const fullPayLabel = isPosterPageCombo
+        ? '✅ পোস্টার ডিজাইন ও পেইজ সেটআপের সম্পূর্ণ পেমেন্ট (১০০% একবারে প্রযোজ্য):'
+        : '✅ শুধু বুস্টিংয়ের সম্পূর্ণ পেমেন্ট (১০০% একবারে প্রযোজ্য):';
+      const fullPaySub = isPosterPageCombo
+        ? '(কোনো ৫০% বা আংশিক অ্যাডভান্স প্রযোজ্য নয় • ফুল টাকা একবারে পরিশোধ করতে হবে)'
+        : '(১০০% সম্পূর্ণ টাকা একবারে পরিশোধ করতে হবে • কুপন প্রযোজ্য নয়)';
+
       document.getElementById("billBreakdown").innerHTML = `
-        <div class="bill-row"><span>ভিডিও প্যাকেজ (${pkg.name}):</span><strong>${pkgPrice}৳</strong></div>
+        <div class="bill-row"><span>প্যাকেজ (${pkg.name}):</span><strong>${pkgPrice}৳</strong></div>
         <div class="bill-row"><span>বুস্টিং সার্ভিস (${boostEnabled ? '$' + boostDollars + ' × ' + siteSettings.dollarRate + '৳' : 'নেওয়া হয়নি'}):</span><strong>${boostCost}৳</strong></div>
         <div class="bill-row"><span>কুপন ডিসকাউন্ট:</span><strong>-${discount}৳</strong></div>
         <div class="bill-row total"><span>মোট প্যাকেজ বিল:</span><span>${grandTotal}৳</span></div>
@@ -2263,16 +2305,16 @@
         <div class="advance-custom-box">
           <div class="advance-custom-top">
             <div>
-              <span style="font-weight:800; font-size:0.94rem; display:block;">${isBoostOnly ? '✅ শুধু বুস্টিংয়ের সম্পূর্ণ পেমেন্ট (১০০% একবারে প্রযোজ্য):' : '✅ আপনার অ্যাডভান্স পেমেন্ট লিখুন:'}</span>
-              <small id="advPctBadge" style="color:#065F46; font-weight:700;">${isBoostOnly ? '(১০০% সম্পূর্ণ টাকা একবারে পরিশোধ করতে হবে • কুপন প্রযোজ্য নয়)' : `(${currentPct}% পেমেন্ট • ইচ্ছামতো টাকা বসাতে পারবেন)`}</small>
+              <span style="font-weight:800; font-size:0.94rem; display:block;">${isFullPayOnly ? fullPayLabel : '✅ আপনার অ্যাডভান্স পেমেন্ট লিখুন:'}</span>
+              <small id="advPctBadge" style="color:#065F46; font-weight:700;">${isFullPayOnly ? fullPaySub : `(${currentPct}% পেমেন্ট • ইচ্ছামতো টাকা বসাতে পারবেন)`}</small>
             </div>
             <div class="advance-custom-input-wrap">
-              <input type="number" id="customAdvanceInput" min="1" max="${grandTotal}" value="${advanceAmount}" ${isBoostOnly ? 'readonly' : ''}
+              <input type="number" id="customAdvanceInput" min="1" max="${grandTotal}" value="${advanceAmount}" ${isFullPayOnly ? 'readonly' : ''}
                 oninput="onCustomAdvanceInput(this.value, ${grandTotal})" title="এখানে আপনার অ্যাডভান্স টাকার পরিমাণ লিখুন">
               <strong style="font-size:1.08rem; color:var(--success);">৳</strong>
             </div>
           </div>
-          ${isBoostOnly ? '' : `
+          ${isFullPayOnly ? '' : `
           <div class="advance-preset-row">
             <span style="font-size:0.78rem; color:#047857;">দ্রুত সেট করুন:</span>
             <div style="display:flex; gap:6px;">
@@ -2288,8 +2330,12 @@
         </div>
       `;
 
+      const subBtn = document.getElementById("submitOrderBtn");
+      if (subBtn && !subBtn.disabled) {
+        subBtn.innerText = `✅ অর্ডার কনফার্ম করুন (${grandTotal}৳) ও ইনভয়েস তৈরি করুন`;
+      }
       syncCouponVisibility();
-      return { pkgName: `${pkg.name} (${pkg.duration})`, pkgPrice, boostEnabled, boostDollars, boostCost, discount, grandTotal, advanceAmount, dueAmount };
+      return { pkgName: activePkgLabel, pkgPrice, boostEnabled, boostDollars, boostCost, discount, grandTotal, advanceAmount, dueAmount };
     }
 
     // =========================================================================
@@ -3572,6 +3618,225 @@
       }, 450);
     }
 
+  </script>
+
+  <!-- Poster Design & Page Setup Selection Pop-up Modal -->
+  <div id="posterPageModal" class="modal" onclick="handleBackdropClose(event, 'posterPageModal')">
+    <div class="modal-content" style="max-width:740px;">
+      <button class="close-modal" onclick="closeModal('posterPageModal')">&times;</button>
+      <div style="text-align:center; margin-bottom:16px; padding-right:28px;">
+        <span class="badge" style="margin-bottom:6px;">🎨 পোস্টার ও পেজ সেটআপ প্যাকেজ</span>
+        <h3 style="color:var(--navy); font-size:1.32rem; font-weight:800;">যেকোনো একটি অপশন সিলেক্ট করুন</h3>
+        <p style="color:var(--muted); font-size:0.88rem;">নিচের দুটি কার্ড থেকে যেকোনো একটি সিলেক্ট করলে সেটি পপআপেই দেখাবে এবং অর্ডার করতে পারবেন</p>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
+        <!-- Sub-Card 1: Poster Design (300 BDT per piece) -->
+        <div id="subCardPoster" onclick="chooseSubService('poster')" style="border:2px solid var(--border); border-radius:16px; padding:16px; background:#F8FAFC; cursor:pointer; transition:all 0.25s var(--bounce); display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong style="font-size:1.05rem; color:var(--navy);">🎨 পোস্টার ডিজাইন</strong>
+              <span id="badgeSubPoster" style="font-size:0.75rem; font-weight:800; padding:3px 9px; border-radius:50px; background:#E2E8F0; color:var(--navy);">অপশন ১</span>
+            </div>
+            <div style="font-size:1.45rem; font-weight:800; color:var(--orange); margin:8px 0;">৩০০৳ <small style="font-size:0.82rem; color:var(--muted); font-weight:600;">প্রতি পিস</small></div>
+            <ul class="pkg-features" style="margin-bottom:10px;">
+              <li>প্রতি পিস পোস্টার ডিজাইন মাত্র ৩০০ টাকা</li>
+              <li>প্রমোশনাল, অফার ও প্রোডাক্ট পোস্টার</li>
+              <li>হাই-রেজোলিউশন রেডি-টু-পোস্ট ফাইল</li>
+            </ul>
+          </div>
+          <div onclick="event.stopPropagation();" style="background:#fff; border:1px solid #CBD5E1; border-radius:10px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <label for="posterPieceQty" style="font-size:0.84rem; font-weight:700; color:var(--navy);">কত পিস পোস্টার?</label>
+            <input type="number" id="posterPieceQty" min="1" value="2" oninput="updatePopupSelectionPreview()" style="width:76px; padding:5px 8px; border:1.5px solid var(--orange); border-radius:8px; font-weight:800; text-align:center;">
+          </div>
+        </div>
+
+        <!-- Sub-Card 2: Page Management & Page Setup -->
+        <div id="subCardPageSetup" onclick="chooseSubService('page_setup')" style="border:2px solid var(--border); border-radius:16px; padding:16px; background:#F8FAFC; cursor:pointer; transition:all 0.25s var(--bounce); display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong style="font-size:1.05rem; color:var(--navy);">📱 পেজ সেটআপ</strong>
+              <span id="badgeSubPageSetup" style="font-size:0.75rem; font-weight:800; padding:3px 9px; border-radius:50px; background:#E2E8F0; color:var(--navy);">অপশন ২</span>
+            </div>
+            <div style="font-size:1.32rem; font-weight:800; color:var(--orange); margin:8px 0;">পেইজ ম্যানেজমেন্ট ও পেজ সেটআপ</div>
+            <ul class="pkg-features" style="margin-bottom:10px;">
+              <li>ফেসবুক পেইজ ফুল সেটআপ ও ব্র্যান্ডিং</li>
+              <li>নিয়মিত পেইজ ম্যানেজমেন্ট ও কন্টেন্ট সাপোর্ট</li>
+              <li>ইনবক্স, অটো-রিপ্লাই ও গ্রোথ অপ্টিমাইজেশন</li>
+            </ul>
+          </div>
+          <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; padding:8px 10px; font-size:0.82rem; font-weight:700; color:var(--blue); text-align:center;">
+            শুরু ১৫০০৳ থেকে (পেইজ ম্যানেজমেন্ট ও সেটআপ)
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Box: Style Requirement, Reference Link & Reference File Upload -->
+      <div style="margin-top:14px; background:#F8FAFC; border:1.5px solid #CBD5E1; border-radius:14px; padding:13px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <strong style="color:var(--navy); font-size:0.95rem;">✍️ কাস্টম রিকোয়ারমেন্ট ও রেফারেন্স বক্স (পোস্টার ও পেইজ সেটআপ)</strong>
+          <span style="font-size:0.75rem; font-weight:800; color:#991B1B; background:#FEE2E2; border:1px solid #FCA5A5; padding:2px 8px; border-radius:50px;">১০০% ফুল পেমেন্ট প্রযোজ্য</span>
+        </div>
+
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="customPosterPageDesc" style="font-size:0.86rem;">আপনি কেমন টাইপের পোস্টার বা পেইজ ম্যানেজমেন্ট ও পেজ সেটআপ চান?</label>
+          <textarea id="customPosterPageDesc" rows="2" placeholder="যেমন: অফার/প্রমোশনাল পোস্টার, কালার থিম, ফন্ট, অথবা ফেসবুক পেইজ ফুল সেটআপ, লোগো-ব্যানার ও ম্যানেজমেন্ট কেমন চান তা লিখুন..."></textarea>
+        </div>
+
+        <div class="form-row-2" style="gap:10px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="customRefLink" style="font-size:0.84rem;">রেফারেন্স লিংক বা রেফারেন্স দিন (ঐচ্ছিক)</label>
+            <input type="text" id="customRefLink" placeholder="রেফারেন্স লিংক বা স্যাম্পল রেফারেন্স লিখুন">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="customRefFile" style="font-size:0.84rem;">রেফারেন্স ছবি/ফাইল আপলোড করুন (ঐচ্ছিক)</label>
+            <input type="file" id="customRefFile" accept="image/*,.pdf,.zip,.psd,.ai" onchange="handleCustomRefFileChange(event)" style="padding:8px; font-size:0.84rem;">
+            <small id="customRefFileName" style="display:block; color:var(--blue); font-weight:700; margin-top:3px;"></small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Selected Preview inside Pop-up -->
+      <div id="popupSelectedBanner" style="margin-top:14px; padding:12px 14px; border-radius:12px; background:#ECFDF5; border:2px solid var(--success); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+        <div>
+          <span style="font-size:0.78rem; font-weight:800; color:#065F46; display:block;">✔ সিলেক্ট করা সার্ভিস:</span>
+          <strong id="popupSelectedText" style="color:var(--navy); font-size:0.98rem;">🎨 পোস্টার ডিজাইন — ৩০০৳ × ২ পিস = ৬০০৳</strong>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="confirmPopupSelectionAndOrder()">✅ এটি সিলেক্ট করে অর্ডার করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.posterPageModalPkgIdx = null;
+    window.posterPageModalWithBoost = false;
+    window.activePopupChoiceType = "poster";
+    window.selectedPosterPageChoice = null;
+
+    function openPosterPagePopup(pkgIdx, withBoost = false) {
+      window.posterPageModalPkgIdx = pkgIdx;
+      window.posterPageModalWithBoost = withBoost;
+      if (window.selectedPosterPageChoice && window.selectedPosterPageChoice.type) {
+        window.activePopupChoiceType = window.selectedPosterPageChoice.type;
+        if (window.selectedPosterPageChoice.type === "poster" && window.selectedPosterPageChoice.qty) {
+          const qInp = document.getElementById("posterPieceQty");
+          if (qInp) qInp.value = window.selectedPosterPageChoice.qty;
+        }
+      } else {
+        window.activePopupChoiceType = "poster";
+      }
+      updatePopupSelectionPreview();
+      openModal("posterPageModal");
+    }
+
+    function chooseSubService(type) {
+      window.activePopupChoiceType = type;
+      updatePopupSelectionPreview();
+    }
+
+    function updatePopupSelectionPreview() {
+      const cardPoster = document.getElementById("subCardPoster");
+      const cardPage = document.getElementById("subCardPageSetup");
+      const badgePoster = document.getElementById("badgeSubPoster");
+      const badgePage = document.getElementById("badgeSubPageSetup");
+      const textEl = document.getElementById("popupSelectedText");
+
+      const pcs = Math.max(1, parseInt(document.getElementById("posterPieceQty")?.value || 1));
+      const posterTotal = pcs * 300;
+      const pageSetupPrice = 1500;
+
+      const isPoster = (window.activePopupChoiceType === "poster");
+
+      if (cardPoster) {
+        cardPoster.style.borderColor = isPoster ? "var(--orange)" : "var(--border)";
+        cardPoster.style.background = isPoster ? "#FFF9F5" : "#F8FAFC";
+        cardPoster.style.boxShadow = isPoster ? "0 8px 20px rgba(243, 112, 33, 0.16)" : "none";
+      }
+      if (cardPage) {
+        cardPage.style.borderColor = !isPoster ? "var(--orange)" : "var(--border)";
+        cardPage.style.background = !isPoster ? "#FFF9F5" : "#F8FAFC";
+        cardPage.style.boxShadow = !isPoster ? "0 8px 20px rgba(243, 112, 33, 0.16)" : "none";
+      }
+      if (badgePoster) {
+        badgePoster.innerText = isPoster ? "✔ সিলেক্টেড" : "অপশন ১";
+        badgePoster.style.background = isPoster ? "var(--orange)" : "#E2E8F0";
+        badgePoster.style.color = isPoster ? "#fff" : "var(--navy)";
+      }
+      if (badgePage) {
+        badgePage.innerText = !isPoster ? "✔ সিলেক্টেড" : "অপশন ২";
+        badgePage.style.background = !isPoster ? "var(--orange)" : "#E2E8F0";
+        badgePage.style.color = !isPoster ? "#fff" : "var(--navy)";
+      }
+
+      if (textEl) {
+        if (isPoster) {
+          textEl.innerText = `🎨 পোস্টার ডিজাইন — ৩০০৳ × ${pcs} পিস = ${posterTotal}৳`;
+        } else {
+          textEl.innerText = `📱 পেজ সেটআপ (পেইজ ম্যানেজমেন্ট ও পেজ সেটআপ) — ${pageSetupPrice}৳ হতে শুরু`;
+        }
+      }
+    }
+
+    function confirmPopupSelectionAndOrder() {
+      const pcs = Math.max(1, parseInt(document.getElementById("posterPieceQty")?.value || 1));
+      const pkgIdx = (window.posterPageModalPkgIdx !== null && window.posterPageModalPkgIdx !== undefined)
+        ? window.posterPageModalPkgIdx
+        : (siteSettings.packages || []).findIndex(p => p.id === "poster_page_combo");
+      const pkg = siteSettings.packages[pkgIdx] || defaultSettings.packages[4];
+
+      if (window.activePopupChoiceType === "page_setup") {
+        window.selectedPosterPageChoice = {
+          type: "page_setup",
+          price: 1500
+        };
+      } else {
+        window.selectedPosterPageChoice = {
+          type: "poster",
+          qty: pcs,
+          unitPrice: 300
+        };
+      }
+
+      const customDesc = (document.getElementById("customPosterPageDesc")?.value || "").trim();
+      const customRef = (document.getElementById("customRefLink")?.value || "").trim();
+      const uploadedFileName = window.uploadedPosterPageRefName || "";
+
+      const noteParts = [];
+      if (customDesc) noteParts.push(`রিকোয়ারমেন্ট: ${customDesc}`);
+      if (customRef) noteParts.push(`রেফারেন্স: ${customRef}`);
+      if (uploadedFileName) noteParts.push(`আপলোডকৃত রেফারেন্স ফাইল: ${uploadedFileName}`);
+
+      if (noteParts.length) {
+        const orderNoteEl = document.getElementById("orderNote");
+        if (orderNoteEl) {
+          const existing = orderNoteEl.value.trim();
+          orderNoteEl.value = existing ? `${existing} | ${noteParts.join(" | ")}` : noteParts.join(" | ");
+        }
+      }
+
+      closeModal("posterPageModal");
+      if (pkgIdx >= 0) {
+        document.getElementById("pkgSelect").value = pkgIdx;
+      }
+      const boostCheckbox = document.getElementById("enableBoost");
+      boostCheckbox.checked = Boolean(window.posterPageModalWithBoost);
+      toggleBoostInput();
+      calculateTotal(true);
+      navigateToPage(null, "order");
+      showToastBadge(`"${window.selectedPosterPageChoice.type === "page_setup" ? "পেইজ ম্যানেজমেন্ট ও পেজ সেটআপ (১০০% ফুল পেমেন্ট)" : "পোস্টার ডিজাইন (" + pcs + " পিস • ১০০% ফুল পেমেন্ট)"}" সিলেক্ট হয়েছে!`);
+    }
+
+    function handleCustomRefFileChange(e) {
+      const file = e.target && e.target.files && e.target.files[0];
+      const lbl = document.getElementById("customRefFileName");
+      if (file) {
+        window.uploadedPosterPageRefName = file.name;
+        if (lbl) lbl.innerText = `✔ ফাইল সিলেক্টেড: ${file.name}`;
+      } else {
+        window.uploadedPosterPageRefName = "";
+        if (lbl) lbl.innerText = "";
+      }
+    }
   </script>
 </body>
 </html>
