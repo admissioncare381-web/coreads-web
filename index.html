@@ -1047,6 +1047,26 @@
             </div>
           </div>
 
+          <div id="prevAdvanceTrxBox" style="background:#F0FDF4; border:1.5px solid #86EFAC; border-radius:12px; padding:11px 13px; margin-bottom:13px;">
+            <label style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px; font-size:0.88rem; color:#065F46; font-weight:800;">
+              <input type="checkbox" id="hasPrevAdvanceCheck" onchange="togglePrevAdvanceInput()" style="width:18px; height:18px;">
+              <span>🔁 আগে ৫০% অ্যাডভান্স করে থাকলে নিচে আগের টাকা ও Transaction ID বসান (স্বয়ংক্রিয় অ্যাডজাস্ট হবে)</span>
+            </label>
+            <div id="prevAdvanceInputWrap" style="display:none; margin-top:9px;">
+              <div class="form-row-2" style="gap:10px; margin-bottom:0;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="prevAdvanceAmountInput" style="font-size:0.82rem; color:#065F46;">আগে অ্যাডভান্স করেছি (টাকা)</label>
+                  <input type="number" id="prevAdvanceAmountInput" min="0" placeholder="যেমন: 500" oninput="calculateTotal(false)">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="prevTrxIdInput" style="font-size:0.82rem; color:#065F46;">আগের Transaction ID</label>
+                  <input type="text" id="prevTrxIdInput" placeholder="আগের TrxID লিখুন" oninput="calculateTotal(false)">
+                </div>
+              </div>
+              <div id="prevTrxMatchInfo" style="margin-top:6px; font-size:0.82rem; font-weight:700; color:#047857;"></div>
+            </div>
+          </div>
+
           <div class="form-group">
             <label id="orderNoteLabel">প্রোডাক্টের বিবরণ ও রেফারেন্স লিখুন</label>
             <textarea id="orderNote" rows="2" placeholder="আপনার প্রোডাক্টের বিবরণ লিখুন, কেমন ভিডিও চান বা প্রোডাক্ট রেফারেন্স ও AI মডেল দিয়ে চান কি না তা উল্লেখ করুন..."></textarea>
@@ -2202,7 +2222,12 @@
         if (num > grandTotal) num = grandTotal;
         customAdvanceValue = num;
       }
-      const dueAmount = Math.max(0, grandTotal - customAdvanceValue);
+      const hasPrevChk2 = Boolean(document.getElementById("hasPrevAdvanceCheck")?.checked);
+      const prevTrxVal2 = (document.getElementById("prevTrxIdInput")?.value || "").trim();
+      const manualPrevAmt2 = Math.max(0, Number(document.getElementById("prevAdvanceAmountInput")?.value || 0));
+      const matchedPrev2 = hasPrevChk2 ? findPreviousAdvanceOrder(prevTrxVal2) : null;
+      const prevPaid2 = hasPrevChk2 ? (manualPrevAmt2 > 0 ? manualPrevAmt2 : (matchedPrev2 ? Number(matchedPrev2.paidAmount || 0) : 0)) : 0;
+      const dueAmount = Math.max(0, grandTotal - (customAdvanceValue + prevPaid2));
       const dueEl = document.getElementById("dueAmountDisplay");
       if (dueEl) dueEl.innerText = `${dueAmount}৳`;
       const pctBadge = document.getElementById("advPctBadge");
@@ -2216,6 +2241,30 @@
     function setAdvancePreset(mode, grandTotal) {
       customAdvanceValue = (mode === "full") ? grandTotal : null;
       calculateTotal(false);
+    }
+
+
+    function togglePrevAdvanceInput() {
+      const chk = document.getElementById("hasPrevAdvanceCheck");
+      const wrap = document.getElementById("prevAdvanceInputWrap");
+      if (!chk || !wrap) return;
+      wrap.style.display = chk.checked ? "block" : "none";
+      if (!chk.checked) {
+        const amtInp = document.getElementById("prevAdvanceAmountInput");
+        if (amtInp) amtInp.value = "";
+        const inp = document.getElementById("prevTrxIdInput");
+        if (inp) inp.value = "";
+        const info = document.getElementById("prevTrxMatchInfo");
+        if (info) info.innerText = "";
+      }
+      calculateTotal(false);
+    }
+
+    function findPreviousAdvanceOrder(prevTrxRaw) {
+      const q = (prevTrxRaw || "").trim().toLowerCase();
+      if (!q) return null;
+      const pool = mergeOrdersSafely(cachedAdminOrders || [], getLocalOrders() || []);
+      return pool.find(o => String(o.trxId || "").trim().toLowerCase() === q) || null;
     }
 
     function calculateTotal(resetCustom = false) {
@@ -2286,8 +2335,25 @@
       const advanceAmount = isFullPayOnly
         ? grandTotal
         : ((customAdvanceValue !== null) ? Math.min(grandTotal, Math.max(0, customAdvanceValue)) : defaultAdvance);
-      const dueAmount = Math.max(0, grandTotal - advanceAmount);
+      const hasPrevChk = Boolean(document.getElementById("hasPrevAdvanceCheck")?.checked);
+      const prevTrxVal = (document.getElementById("prevTrxIdInput")?.value || "").trim();
+      const manualPrevAmt = Math.max(0, Number(document.getElementById("prevAdvanceAmountInput")?.value || 0));
+      const matchedPrevOrder = hasPrevChk ? findPreviousAdvanceOrder(prevTrxVal) : null;
+      const prevPaidAmt = hasPrevChk ? (manualPrevAmt > 0 ? manualPrevAmt : (matchedPrevOrder ? Number(matchedPrevOrder.paidAmount || 0) : 0)) : 0;
+      const combinedPaidAmt = hasPrevChk ? (prevPaidAmt + advanceAmount) : advanceAmount;
+      const dueAmount = Math.max(0, grandTotal - combinedPaidAmt);
       const currentPct = grandTotal > 0 ? Math.round((advanceAmount / grandTotal) * 100) : 0;
+
+      const prevInfoEl = document.getElementById("prevTrxMatchInfo");
+      if (prevInfoEl && hasPrevChk) {
+        if (!prevTrxVal && !manualPrevAmt) {
+          prevInfoEl.style.color = "#047857";
+          prevInfoEl.innerText = "আগের অ্যাডভান্সের টাকা ও Transaction ID বসালে স্বয়ংক্রিয়ভাবে দুইটি টাকা যোগ হয়ে হিসাব অ্যাডজাস্ট হবে।";
+        } else {
+          prevInfoEl.style.color = "#15803D";
+          prevInfoEl.innerText = `✔ স্বয়ংক্রিয় অ্যাডজাস্ট: আগের অ্যাডভান্স ${prevPaidAmt}৳ (TrxID: ${prevTrxVal || 'N/A'}) + বর্তমান পেমেন্ট ${advanceAmount}৳ = মোট পেইড ${combinedPaidAmt}৳ (বাকি: ${dueAmount}৳)`;
+        }
+      }
 
       const fullPayLabel = isPosterPageCombo
         ? '✅ পোস্টার ডিজাইন ও পেইজ সেটআপের সম্পূর্ণ পেমেন্ট (১০০% একবারে প্রযোজ্য):'
@@ -2324,6 +2390,11 @@
           </div>`}
         </div>
 
+        ${hasPrevChk ? `
+        <div class="bill-row" style="color:#065F46; font-weight:800;">
+          <span>🔁 পূর্বের পেইড (${prevTrxVal || 'TrxID'}) + বর্তমান পেমেন্ট:</span>
+          <span>${combinedPaidAmt}৳</span>
+        </div>` : ''}
         <div class="due-highlight">
           <span>⏳ বাকি থাকবে (ডেলিভারির সময়):</span>
           <span id="dueAmountDisplay">${dueAmount}৳</span>
@@ -2431,7 +2502,15 @@
         alert("অনুগ্রহ করে অ্যাডভান্স পেমেন্টের পরিমাণ বসান।");
         return;
       }
-      const finalPaid = Math.min(calc.grandTotal, inputAdv);
+      const hasPrevAdvance = Boolean(document.getElementById("hasPrevAdvanceCheck")?.checked);
+      const prevTrxId = (document.getElementById("prevTrxIdInput")?.value || "").trim();
+      const manualPrevPaid = Math.max(0, Number(document.getElementById("prevAdvanceAmountInput")?.value || 0));
+      const prevMatched = hasPrevAdvance ? findPreviousAdvanceOrder(prevTrxId) : null;
+      const prevPaidBase = hasPrevAdvance ? (manualPrevPaid > 0 ? manualPrevPaid : (prevMatched ? Number(prevMatched.paidAmount || 0) : 0)) : 0;
+
+      const currentInstallmentPaid = Math.min(calc.grandTotal, inputAdv);
+      const totalCombinedPaid = hasPrevAdvance ? Math.min(calc.grandTotal, prevPaidBase + currentInstallmentPaid) : currentInstallmentPaid;
+      const finalPaid = totalCombinedPaid;
       const finalDue = Math.max(0, calc.grandTotal - finalPaid);
 
       const btn = document.getElementById("submitOrderBtn");
@@ -2459,9 +2538,20 @@
         methodLogo: payObj.logo,
         methodColor: payObj.themeColor || "#0B1D36",
         trxId: document.getElementById("trxId").value.trim(),
-        note: document.getElementById("orderNote").value.trim(),
+        prevTrxId: hasPrevAdvance ? prevTrxId : "",
+        prevPaidAmount: hasPrevAdvance ? prevPaidBase : 0,
+        currentInstallmentPaid: currentInstallmentPaid,
+        isSecondInstallment: hasPrevAdvance,
+        note: (() => {
+          const baseN = document.getElementById("orderNote").value.trim();
+          if (!hasPrevAdvance) return baseN;
+          const adjNote = `২য় কিস্তি/অ্যাডজাস্টমেন্ট | আগের TrxID: ${prevTrxId || 'N/A'} (আগের পেইড: ${prevPaidBase}৳ + বর্তমান: ${currentInstallmentPaid}৳ = মোট পেইড: ${finalPaid}৳)`;
+          return baseN ? `${baseN} | ${adjNote}` : adjNote;
+        })(),
         approved: false,
-        status: `Pending (${finalPaid}৳ অ্যাডভান্স — পেমেন্ট যাচাই ও অনুমোদন অপেক্ষমান)`,
+        status: hasPrevAdvance
+          ? `Pending (২য় অ্যাডভান্স ${currentInstallmentPaid}৳ + আগের TrxID ${prevTrxId || ''} — মোট ${finalPaid}৳ অ্যাডজাস্টমেন্ট যাচাই ও অনুমোদন অপেক্ষমান)`
+          : `Pending (${finalPaid}৳ অ্যাডভান্স — পেমেন্ট যাচাই ও অনুমোদন অপেক্ষমান)`,
         deliveryLink: "",
         date: new Date().toLocaleDateString("bn-BD"),
         createdAt: new Date().toLocaleTimeString("bn-BD")
@@ -2602,8 +2692,17 @@
                 <td><strong>মোট প্যাকেজ মূল্য</strong></td>
                 <td style="text-align:right;"><strong>${o.grandTotal}৳</strong></td>
               </tr>
+              ${(o.isSecondInstallment || o.prevTrxId) ? `
+              <tr style="background:#F0FDF4; color:#065F46;">
+                <td>পূর্বের পেমেন্ট (আগের TrxID: <strong>${o.prevTrxId || 'N/A'}</strong>)</td>
+                <td style="text-align:right;"><strong>${o.prevPaidAmount || 0}৳</strong></td>
+              </tr>
+              <tr style="background:#F0FDF4; color:#065F46;">
+                <td>বর্তমান কিস্তি / অ্যাডভান্স (TrxID: <strong>${o.trxId}</strong>)</td>
+                <td style="text-align:right;"><strong>${o.currentInstallmentPaid || o.paidAmount}৳</strong></td>
+              </tr>` : ''}
               <tr style="background:#ECFDF5; color:#16A34A;">
-                <td><strong>অ্যাডভান্স পেমেন্ট (${paidPct}%)</strong></td>
+                <td><strong>${(o.isSecondInstallment || o.prevTrxId) ? 'মোট অ্যাডজাস্টকৃত পেমেন্ট (FINAL PAID)' : 'অ্যাডভান্স পেমেন্ট (' + paidPct + '%)'}</strong></td>
                 <td style="text-align:right;"><strong>${o.paidAmount}৳</strong></td>
               </tr>
               <tr style="background:#FEF2F2; color:#DC2626;">
