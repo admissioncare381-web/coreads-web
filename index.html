@@ -1048,8 +1048,8 @@
           </div>
 
           <div class="form-group">
-            <label>প্রোডাক্ট বা বুস্টিং লোকেশন/টার্গেট বিবরণ</label>
-            <textarea id="orderNote" rows="2" placeholder="আপনার প্রোডাক্ট কী, কোন এলাকায়/বয়সে বুস্ট করতে চান লিখুন..."></textarea>
+            <label id="orderNoteLabel">প্রোডাক্টের বিবরণ ও রেফারেন্স লিখুন</label>
+            <textarea id="orderNote" rows="2" placeholder="আপনার প্রোডাক্টের বিবরণ লিখুন, কেমন ভিডিও চান বা প্রোডাক্ট রেফারেন্স ও AI মডেল দিয়ে চান কি না তা উল্লেখ করুন..."></textarea>
           </div>
           <button type="submit" id="submitOrderBtn" class="btn btn-primary" style="width:100%; font-size:1.02rem;">✅ অর্ডার কনফার্ম করুন ও ইনভয়েস তৈরি করুন</button>
         </form>
@@ -1091,8 +1091,9 @@
       <div id="invoiceContent"></div>
       <div class="no-print" style="text-align:center; margin-top:18px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
         <a id="sendInvWhatsAppBtn" href="#" target="_blank" class="btn btn-wa">📲 সরাসরি WhatsApp-এ ইনভয়েস পাঠান</a>
-        <button class="btn btn-primary" onclick="window.print()">🖨️ ইনভয়েস ডাউনলোড / প্রিন্ট করুন (PDF)</button>
-        <button class="btn btn-dark" onclick="closeModal('invoiceModal')">বন্ধ করুন</button>
+        <button type="button" class="btn btn-primary" onclick="sendInvoicePdfDirect()">📄 PDF ডাউনলোড ও WhatsApp-এ পাঠান</button>
+        <button type="button" class="btn btn-dark" onclick="window.print()">🖨️ প্রিন্ট / Save PDF</button>
+        <button type="button" class="btn btn-dark" onclick="closeModal('invoiceModal')">বন্ধ করুন</button>
       </div>
     </div>
   </div>
@@ -1699,7 +1700,8 @@
         { id: "basic", name: "🎬 BASIC", duration: "০–৩৫ সেকেন্ড", price: 799, popular: false, features: ["AI মডেল ও প্রোডাক্ট ভিজ্যুয়াল", "মোশন গ্রাফিক্স ও টেক্সট কার্ড", "প্রফেশনাল স্ক্রিপ্ট ও ভয়েসওভার", "4K আল্ট্রা HD কোয়ালিটি ও ১ দিনে ডেলিভারি"] },
         { id: "standard", name: "🎬 STANDARD", duration: "৫০–৫৫ সেকেন্ড", price: 999, popular: true, features: ["AI মডেল ও প্রোডাক্ট ভিজ্যুয়াল", "প্রিমিয়াম মোশন গ্রাফিক্স", "প্রফেশনাল স্ক্রিপ্ট ও ভয়েসওভার", "4K আল্ট্রা HD কোয়ালিটি ও ১ দিনে ডেলিভারি"] },
         { id: "premium", name: "🎬 PREMIUM", duration: "০–৯০ সেকেন্ড", price: 1499, popular: false, features: ["বিস্তারিত স্টোরিটেলিং ও AI মডেল", "অ্যাডভান্সড মোশন গ্রাফিক্স", "প্রফেশনাল স্ক্রিপ্ট ও ভয়েসওভার", "4K আল্ট্রা HD কোয়ালিটি ও ১ দিনে ডেলিভারি"] },
-        { id: "combo", name: "🎬 COMBO OFFER", duration: "৪টি Basic / ৩টি Standard", price: 2500, popular: false, features: ["৪টি Basic অথবা ৩টি Standard ভিডিও", "AI মডেল, মোশন গ্রাফিক্স ও ভিজ্যুয়াল", "সব ভিডিওতে স্ক্রিপ্ট ও ভয়েসওভার", "4K আল্ট্রা HD ও অগ্রাধিকার ডেলিভারি"] }
+        { id: "combo", name: "🎬 COMBO OFFER", duration: "৪টি Basic / ৩টি Standard", price: 2500, popular: false, features: ["৪টি Basic অথবা ৩টি Standard ভিডিও", "AI মডেল, মোশন গ্রাফিক্স ও ভিজ্যুয়াল", "সব ভিডিওতে স্ক্রিপ্ট ও ভয়েসওভার", "4K আল্ট্রা HD ও অগ্রাধিকার ডেলিভারি"] },
+        { id: "boost_only", name: "🚀 শুধু বুস্টিং (BOOST ONLY)", duration: "সর্বনিম্ন $10 থেকে", price: 0, isBoostOnly: true, popular: false, features: ["নিজের ভিডিও/পোস্টে সরাসরি বুস্ট", "টার্গেটেড অডিয়েন্স ও লোকেশন সেটআপ", "১ ডলার = ১৫০৳ রেট (সর্বনিম্ন $10)", "লাইভ ক্যাম্পেইন সাপোর্ট ও ইনভয়েস"] }
       ]
     };
 
@@ -1748,7 +1750,11 @@
       logoData: savedSettings.logoData || DEFAULT_LOGO_DATA,
       banners: savedSettings.banners || defaultSettings.banners,
       paymentMethods: savedSettings.paymentMethods || defaultSettings.paymentMethods,
-      packages: savedSettings.packages || defaultSettings.packages
+      packages: (() => {
+        const baseList = Array.isArray(savedSettings.packages) && savedSettings.packages.length ? savedSettings.packages : defaultSettings.packages;
+        const hasBoostOnly = baseList.some(p => p && (p.id === "boost_only" || p.isBoostOnly));
+        return hasBoostOnly ? baseList : [...baseList, defaultSettings.packages[defaultSettings.packages.length - 1]];
+      })()
     };
 
     let demoVideos = JSON.parse(localStorage.getItem("coreads_demos")) || defaultDemos;
@@ -1899,7 +1905,7 @@
           <div>
             <div class="pkg-name">${p.name}</div>
             <div class="pkg-duration">${p.duration}</div>
-            <div class="pkg-price">${p.price}৳ <small>/ প্যাকেজ</small></div>
+            <div class="pkg-price">${(p.id === "boost_only" || p.isBoostOnly) ? `$${minD}+ <small>(${minD * rate}৳+)</small>` : `${p.price}৳ <small>/ প্যাকেজ</small>`}</div>
             <ul class="pkg-features">
               ${(p.features || []).map(f => `<li>${f}</li>`).join("")}
             </ul>
@@ -1907,10 +1913,7 @@
               🚀 বুস্টিং: $${minD} থেকে • ${rate}৳/ডলার
             </div>
           </div>
-          <div class="pkg-btn-row">
-            <button class="btn btn-primary" onclick="selectPackage(${idx}, false)">অর্ডার করুন</button>
-            <button class="btn btn-boost-card" onclick="selectPackage(${idx}, true)">🚀 বুস্টসহ</button>
-          </div>
+<div class="pkg-btn-row">${(p.id === "boost_only" || p.isBoostOnly) ? `<button class="btn btn-primary" style="grid-column:1 / -1;" onclick="selectPackage(${idx}, true)">🚀 শুধু বুস্টিং অর্ডার করুন</button>` : `<button class="btn btn-primary" onclick="selectPackage(${idx}, false)">অর্ডার করুন</button><button class="btn btn-boost-card" onclick="selectPackage(${idx}, true)">🚀 বুস্টসহ</button>`}</div>
         </div>
       `).join("");
 
@@ -2142,6 +2145,14 @@
         alert("কুপন কোড লিখুন!");
         return;
       }
+      const curPkgIdx = parseInt(document.getElementById("pkgSelect")?.value || 0);
+      const curPkg = siteSettings.packages[curPkgIdx] || siteSettings.packages[0];
+      if (curPkg && (curPkg.id === "boost_only" || curPkg.isBoostOnly)) {
+        discountPercent = 0;
+        alert("শুধু বুস্টিংয়ের ক্ষেত্রে কোনো কুপন কোড কাজ করবে না।");
+        calculateTotal(false);
+        return;
+      }
       if (code === validCode) {
         discountPercent = Number(siteSettings.couponPercent || 10);
         alert(`অভিনন্দন! ${validCode} কুপন কোড ব্যবহার করায় প্যাকেজ মূল্যের ওপর ${discountPercent}% ডিসকাউন্ট যুক্ত হয়েছে।`);
@@ -2193,21 +2204,53 @@
       if (resetCustom) customAdvanceValue = null;
       const pkgIdx = parseInt(document.getElementById("pkgSelect").value || 0);
       const pkg = siteSettings.packages[pkgIdx] || siteSettings.packages[0];
-      const pkgPrice = Number(pkg.price);
+      const isBoostOnly = Boolean(pkg && (pkg.id === "boost_only" || pkg.isBoostOnly));
+      const pkgPrice = isBoostOnly ? 0 : Number(pkg.price || 0);
 
-      const boostEnabled = document.getElementById("enableBoost").checked;
+      const boostCheckbox = document.getElementById("enableBoost");
+      const boostInputWrap = document.getElementById("boostInputWrap");
+      if (isBoostOnly && boostCheckbox && !boostCheckbox.checked) {
+        boostCheckbox.checked = true;
+        if (boostInputWrap) boostInputWrap.style.display = "block";
+        const bInput = document.getElementById("boostDollars");
+        if (bInput && parseInt(bInput.value || 0) < Number(siteSettings.minDollar || 10)) {
+          bInput.value = Number(siteSettings.minDollar || 10);
+        }
+      }
+
+      const boostEnabled = isBoostOnly ? true : Boolean(boostCheckbox && boostCheckbox.checked);
       let boostDollars = 0;
       let boostCost = 0;
       if (boostEnabled) {
-        boostDollars = Math.max(siteSettings.minDollar, parseInt(document.getElementById("boostDollars").value || siteSettings.minDollar));
-        boostCost = boostDollars * Number(siteSettings.dollarRate);
+        boostDollars = Math.max(Number(siteSettings.minDollar || 10), parseInt(document.getElementById("boostDollars").value || siteSettings.minDollar || 10));
+        boostCost = boostDollars * Number(siteSettings.dollarRate || 150);
       }
 
-      const discount = Math.round((pkgPrice * discountPercent) / 100);
-      const grandTotal = (pkgPrice - discount) + boostCost;
-      const defaultAdvance = Math.ceil((grandTotal * Number(siteSettings.advancePercent)) / 100);
+      const noteLabelEl = document.getElementById("orderNoteLabel");
+      const noteInputEl = document.getElementById("orderNote");
+      if (noteLabelEl && noteInputEl) {
+        if (isBoostOnly) {
+          noteLabelEl.innerText = "বুস্টিং পোস্ট/ভিডিও ও টার্গেট বিবরণ লিখুন";
+          noteInputEl.placeholder = "যে পোস্ট বা ভিডিও বুস্ট করতে চান তার বিবরণ/লিংক এবং টার্গেট লোকেশন/বয়স লিখুন...";
+        } else {
+          noteLabelEl.innerText = "প্রোডাক্টের বিবরণ ও রেফারেন্স লিখুন";
+          noteInputEl.placeholder = "আপনার প্রোডাক্টের বিবরণ লিখুন, কেমন ভিডিও চান বা প্রোডাক্ট রেফারেন্স ও AI মডেল দিয়ে চান কি না তা উল্লেখ করুন...";
+        }
+      }
 
-      const advanceAmount = (customAdvanceValue !== null) ? Math.min(grandTotal, Math.max(0, customAdvanceValue)) : defaultAdvance;
+      // Coupon code never applies to boosting; only applies to video packages (not boost-only)
+      const effectiveDiscountPct = isBoostOnly ? 0 : discountPercent;
+      const discount = isBoostOnly ? 0 : Math.round((pkgPrice * effectiveDiscountPct) / 100);
+      const grandTotal = Math.max(0, (pkgPrice - discount) + boostCost);
+
+      // For Boost Only, 100% full payment is required upfront; otherwise default advance applies
+      const defaultAdvance = isBoostOnly
+        ? grandTotal
+        : Math.ceil((grandTotal * Number(siteSettings.advancePercent)) / 100);
+
+      const advanceAmount = isBoostOnly
+        ? grandTotal
+        : ((customAdvanceValue !== null) ? Math.min(grandTotal, Math.max(0, customAdvanceValue)) : defaultAdvance);
       const dueAmount = Math.max(0, grandTotal - advanceAmount);
       const currentPct = grandTotal > 0 ? Math.round((advanceAmount / grandTotal) * 100) : 0;
 
@@ -2220,22 +2263,23 @@
         <div class="advance-custom-box">
           <div class="advance-custom-top">
             <div>
-              <span style="font-weight:800; font-size:0.94rem; display:block;">✅ আপনার অ্যাডভান্স পেমেন্ট লিখুন:</span>
-              <small id="advPctBadge" style="color:#065F46; font-weight:700;">(${currentPct}% পেমেন্ট • ইচ্ছামতো টাকা বসাতে পারবেন)</small>
+              <span style="font-weight:800; font-size:0.94rem; display:block;">${isBoostOnly ? '✅ শুধু বুস্টিংয়ের সম্পূর্ণ পেমেন্ট (১০০% একবারে প্রযোজ্য):' : '✅ আপনার অ্যাডভান্স পেমেন্ট লিখুন:'}</span>
+              <small id="advPctBadge" style="color:#065F46; font-weight:700;">${isBoostOnly ? '(১০০% সম্পূর্ণ টাকা একবারে পরিশোধ করতে হবে • কুপন প্রযোজ্য নয়)' : `(${currentPct}% পেমেন্ট • ইচ্ছামতো টাকা বসাতে পারবেন)`}</small>
             </div>
             <div class="advance-custom-input-wrap">
-              <input type="number" id="customAdvanceInput" min="1" max="${grandTotal}" value="${advanceAmount}"
+              <input type="number" id="customAdvanceInput" min="1" max="${grandTotal}" value="${advanceAmount}" ${isBoostOnly ? 'readonly' : ''}
                 oninput="onCustomAdvanceInput(this.value, ${grandTotal})" title="এখানে আপনার অ্যাডভান্স টাকার পরিমাণ লিখুন">
               <strong style="font-size:1.08rem; color:var(--success);">৳</strong>
             </div>
           </div>
+          ${isBoostOnly ? '' : `
           <div class="advance-preset-row">
             <span style="font-size:0.78rem; color:#047857;">দ্রুত সেট করুন:</span>
             <div style="display:flex; gap:6px;">
               <button type="button" class="adv-mini-btn" onclick="setAdvancePreset('half', ${grandTotal})">${siteSettings.advancePercent}% (${defaultAdvance}৳)</button>
               <button type="button" class="adv-mini-btn" onclick="setAdvancePreset('full', ${grandTotal})">ফুল পেমেন্ট (${grandTotal}৳)</button>
             </div>
-          </div>
+          </div>`}
         </div>
 
         <div class="due-highlight">
@@ -2422,10 +2466,10 @@
             </div>
           </div>
           <div style="background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:12px; padding:16px; text-align:center;">
-            <h3 style="color:#92400E; margin-bottom:8px;">✅ আপনার ${finalPaid}৳ অ্যাডভান্স পেমেন্ট রিকোয়েস্ট জমা হয়েছে!</h3>
+            <h3 style="color:#92400E; margin-bottom:8px;">⏳ আপনার ${finalPaid}৳ অ্যাডভান্স অর্ডার Pending অবস্থায় আছে</h3>
             <p style="color:#334155; font-size:0.94rem; margin-bottom:10px;">
-              আপনার অর্ডারটি সফলভাবে রিসিভ করা হয়েছে এবং বর্তমানে <strong>Pending</strong> অবস্থায় আছে।
-              পেমেন্ট যাচাই ও অনুমোদন সম্পন্ন হওয়ার সাথে সাথেই আপনি অফিশিয়াল <strong>ইনভয়েস</strong> পেয়ে যাবেন।
+              আপনার অর্ডারটি রিসিভ হয়েছে এবং অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে।
+              অ্যাডমিন অ্যাপ্রুভ করার সাথে সাথেই এই পেজেই <strong>“🎉 অভিনন্দন! আপনার অর্ডার অ্যাপ্রুভ হয়েছে”</strong> বার্তা ও অফিশিয়াল <strong>ইনভয়েস</strong> চলে আসবে।
             </p>
             <p style="font-size:0.86rem; color:var(--navy);">
               <strong>কাস্টমার:</strong> ${orderData.name} (${orderData.phone}) &nbsp;|&nbsp; <strong>মোট বিল:</strong> ${orderData.grandTotal}৳ &nbsp;|&nbsp; <strong>অ্যাডভান্স:</strong> ${finalPaid}৳ &nbsp;|&nbsp; <strong>বাকি:</strong> ${finalDue}৳
@@ -3454,23 +3498,20 @@
 
       if (isApproved) {
         card.style.borderColor = "#16A34A";
-        card.style.background = "#ECFDF5";
+        card.style.background = "linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 100%)";
         titleEl.style.color = "#166534";
-        titleEl.innerText = `🎉 অভিনন্দন! আপনার অর্ডার (${orderObj.id}) অ্যাপ্রুভ হয়েছে — ইনভয়েস তৈরি হয়ে গেছে!`;
+        titleEl.innerText = `🎉 অভিনন্দন! আপনার অর্ডার (${orderObj.id}) অ্যাপ্রুভ হয়েছে — অফিশিয়াল ইনভয়েস তৈরি!`;
         subEl.innerText = `কাস্টমার: ${orderObj.name} | মোট বিল: ${orderObj.grandTotal}৳ | অ্যাডভান্স: ${orderObj.paidAmount}৳ | বাকি: ${orderObj.dueAmount}৳`;
         actEl.style.display = "flex";
         actEl.innerHTML = `
-          <button type="button" class="btn btn-primary" style="padding:8px 14px; font-size:0.86rem;" onclick="openLatestApprovedInvoice()">📄 অফিশিয়াল ইনভয়েস দেখুন / ডাউনলোড করুন</button>
+          <button type="button" class="btn btn-primary" style="padding:8px 14px; font-size:0.86rem;" onclick="openLatestApprovedInvoice()">📄 অফিশিয়াল ইনভয়েস বক্স দেখুন / ডাউনলোড করুন</button>
           <a href="${buildWhatsAppInvoiceUrl(orderObj)}" target="_blank" class="btn btn-wa" style="padding:8px 14px; font-size:0.86rem;">📲 WhatsApp-এ ইনভয়েস পাঠান</a>
         `;
 
         if (lastNotifiedApprovedOrderId !== orderObj.id) {
           lastNotifiedApprovedOrderId = orderObj.id;
-          showToastBadge(`🎉 অর্ডার ${orderObj.id} অ্যাপ্রুভ হয়েছে! এখন ইনভয়েস দেখতে পারবেন।`);
-          const invModal = document.getElementById("invoiceModal");
-          if (invModal && invModal.style.display === "block") {
-            showInvoice(orderObj);
-          }
+          showToastBadge(`🎉 অভিনন্দন! অর্ডার ${orderObj.id} অ্যাপ্রুভ হয়েছে — ইনভয়েস চলে এসেছে!`);
+          showInvoice(orderObj);
         }
       } else {
         card.style.borderColor = "#F59E0B";
@@ -3511,6 +3552,25 @@
         customerOrderPoller = setInterval(() => pollCustomerOrderLive(false), 3000);
       }
     });
+
+  
+    function sendInvoicePdfDirect() {
+      const ord = latestFetchedCustomerOrder || {};
+      const invId = ord.id || "COREADS-INVOICE";
+      const custName = ord.name || "Customer";
+      const total = ord.grandTotal ?? 0;
+      const paid = ord.paidAmount ?? 0;
+      const due = ord.dueAmount ?? 0;
+
+      // Trigger print/PDF save dialog so customer gets the PDF right away
+      window.print();
+
+      const waUrl = ord.id ? buildWhatsAppInvoiceUrl(ord) : (document.getElementById("sendInvWhatsAppBtn")?.href || `https://wa.me/${siteSettings.waNumber}`);
+      showToastBadge(`📄 ${invId} PDF প্রস্তুত! WhatsApp খুলছে — PDF ফাইলটি অ্যাটাচ করে পাঠিয়ে দিন।`);
+      setTimeout(() => {
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      }, 450);
+    }
 
   </script>
 </body>
