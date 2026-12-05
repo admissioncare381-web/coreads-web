@@ -1103,10 +1103,13 @@
       <div id="adminDashboard" style="display:none;">
         <!-- Live Advance Notification Alert & Work Status Dashboard -->
         <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; padding:8px 12px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.8rem;">
-          <span><strong>🔥 Firebase Realtime DB (Live):</strong> <code id="adminDbUrlLabel" style="color:var(--blue); word-break:break-all;"></code></span>
+          <div>
+            <span><strong>🔥 Firebase Realtime DB:</strong> <code id="adminDbUrlLabel" style="color:var(--blue); word-break:break-all;"></code></span>
+            <span id="fbLiveStatusPill" style="display:inline-block; margin-left:8px; font-weight:800; color:var(--success);">🟢 কানেক্ট হচ্ছে...</span>
+          </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="copy-btn" style="background:var(--success);" onclick="sendAdminDiagnosticTestOrder()">🧪 টেস্ট অর্ডার পাঠান</button>
             <button type="button" class="copy-btn" style="background:var(--blue);" onclick="copyText(cloudStoreUrl)">📋 DB লিংক কপি</button>
-            <button type="button" class="copy-btn" style="background:var(--orange);" onclick="changeCentralDbUrl()">⚙️ DB পরিবর্তন</button>
           </div>
         </div>
         <div class="admin-alert-banner" id="adminLiveAlertBox">
@@ -2338,9 +2341,19 @@
       };
 
       syncCouponVisibility();
-      // Instant local update + order list auto-refresh
-      const orders = getLocalOrders();
-      orders.unshift(orderData);
+
+      // Save directly to Firebase Realtime Database FIRST (Official SDK + REST fallback)
+      if (!fbDb) initFirebaseSdk();
+      try {
+        await saveSingleOrderToFirebase(orderData, { strict: true });
+      } catch (err) {
+        alert("অর্ডার ডাটাবেসে সেভ করতে সমস্যা হয়েছে: " + (err.message || "ইন্টারনেট বা Firebase Rules চেক করুন।"));
+        btn.disabled = false;
+        btn.innerText = "✅ অর্ডার কনফার্ম করুন ও ইনভয়েস তৈরি করুন";
+        return;
+      }
+
+      const orders = mergeOrdersSafely([orderData], getLocalOrders());
       saveLocalOrders(orders);
       cachedAdminOrders = orders;
 
@@ -2352,16 +2365,6 @@
         updateAdminStats(orders);
         renderAdminWorkDashboard(orders, orderData);
         renderAdminOrdersTable();
-      }
-
-      // Save directly to Firebase Realtime Database under /orders/{orderId}.json
-      try {
-        await saveSingleOrderToFirebase(orderData, { strict: true });
-      } catch (err) {
-        alert("অর্ডার ডাটাবেসে সেভ করতে সমস্যা হয়েছে: " + (err.message || "ইন্টারনেট বা Firebase Rules চেক করুন।"));
-        btn.disabled = false;
-        btn.innerText = "✅ অর্ডার কনফার্ম করুন ও ইনভয়েস তৈরি করুন";
-        return;
       }
 
       // Show Pending Confirmation to Customer (Invoice unlocks once Admin Approves!)
@@ -2588,13 +2591,74 @@
     }
 
     function startAdminLiveSync() {
+      if (!fbDb) initFirebaseSdk();
+      if (fbDb && !fbOrdersListenerAttached) {
+        fbOrdersListenerAttached = true;
+        fbDb.ref("orders").on("value", (snap) => {
+          if (!isAdminLoggedIn) return;
+          const activeEl = document.activeElement;
+          if (activeEl && document.getElementById("adminOrdersBody")?.contains(activeEl)) return;
+          const remoteList = normalizeOrdersFromFirebase(snap.val());
+          const merged = mergeOrdersSafely(getLocalOrders(), remoteList);
+          const hadKnown = knownOrderIds.size > 0;
+          const newlyArrived = merged.find(o => !knownOrderIds.has(o.id));
+          knownOrderIds = new Set(merged.map(o => o.id));
+          cachedAdminOrders = merged;
+          saveLocalOrders(cachedAdminOrders);
+          updateAdminStats(cachedAdminOrders);
+          renderAdminWorkDashboard(cachedAdminOrders, (hadKnown && newlyArrived) ? newlyArrived : null);
+          renderAdminOrdersTable();
+          if (hadKnown && newlyArrived) {
+            showToastBadge(`🔔 নতুন অর্ডার এসেছে: ${newlyArrived.name} (${newlyArrived.paidAmount}৳)`);
+          }
+        }, (err) => {
+          fbConnectionStatus = "🔴 Firebase Listener Error: " + (err.message || "Rules চেক করুন");
+          updateFirebaseBadgeUi();
+        });
+      }
       if (orderPollingTimer) clearInterval(orderPollingTimer);
       orderPollingTimer = setInterval(async () => {
         if (!isAdminLoggedIn) return;
         const activeEl = document.activeElement;
         if (activeEl && document.getElementById("adminOrdersBody")?.contains(activeEl)) return;
         await loadAdminOrders(true);
-      }, 4000);
+      }, 3000);
+    }
+
+    async function sendAdminDiagnosticTestOrder() {
+      const testOrd = {
+        id: "TEST-" + Math.floor(1000 + Math.random() * 9000),
+        timestamp: Date.now(),
+        name: "Test Client (Live Check)",
+        phone: "01700000000",
+        pkgName: "🎬 STANDARD (৫০–৫৫ সেকেন্ড)",
+        pkgPrice: 999,
+        boostText: "নেই",
+        boostCost: 0,
+        discount: 0,
+        grandTotal: 999,
+        paidAmount: 500,
+        dueAmount: 499,
+        methodId: "bkash",
+        methodName: "bKash (বিকাশ Personal)",
+        methodNumber: "01985990644",
+        methodLogo: "BKASH.png",
+        methodColor: "#E2136E",
+        trxId: "TEST-OK",
+        note: "Firebase Live Sync Test",
+        approved: false,
+        status: "Pending (500৳ অ্যাডভান্স — টেস্ট অর্ডার)",
+        deliveryLink: "",
+        date: new Date().toLocaleDateString("bn-BD"),
+        createdAt: new Date().toLocaleTimeString("bn-BD")
+      };
+      try {
+        await saveSingleOrderToFirebase(testOrd, { strict: true });
+        await loadAdminOrders(false);
+        showToastBadge("Firebase-এ টেস্ট অর্ডার সফলভাবে সেভ ও লোড হয়েছে!");
+      } catch (err) {
+        alert("Firebase টেস্ট ব্যর্থ হয়েছে: " + (err.message || err));
+      }
     }
 
     // --- Tab 1: Orders (Full Edit / Delete / Invoice + Auto Cross-Device Live Sync) ---
