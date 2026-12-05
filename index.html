@@ -983,6 +983,17 @@
 
       <div class="box-card">
         <h4 style="font-size:1.16rem; color:var(--navy); margin-bottom:12px;">📝 অর্ডার কনফার্ম ফর্ম</h4>
+        
+        <div id="customerLiveOrderCard" style="display:none; margin-bottom:14px; padding:14px; border-radius:14px; border:2px solid #F59E0B; background:#FFFBEB;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <strong id="custLiveStatusTitle" style="color:#92400E; font-size:0.98rem; display:block;">⏳ আপনার সর্বশেষ অর্ডারটি অ্যাপ্রুভের অপেক্ষায় আছে</strong>
+              <small id="custLiveStatusSub" style="color:#334155; font-weight:700;"></small>
+            </div>
+            <button type="button" class="copy-btn" style="background:var(--blue);" onclick="pollCustomerOrderLive(true)">🔄 চেক করুন</button>
+          </div>
+          <div id="custLiveInvoiceActions" style="margin-top:10px; display:none; gap:8px; flex-wrap:wrap;"></div>
+        </div>
         <form id="orderForm" onsubmit="submitOrder(event)">
           <div class="form-row-2">
             <div class="form-group">
@@ -2378,6 +2389,8 @@
         return;
       }
 
+      localStorage.setItem("coreads_last_order_id", orderData.id);
+      localStorage.setItem("coreads_last_order_phone", orderData.phone);
       const orders = mergeOrdersSafely([orderData], getLocalOrders());
       saveLocalOrders(orders);
       cachedAdminOrders = orders;
@@ -2422,6 +2435,9 @@
       `;
       document.getElementById("sendInvWhatsAppBtn").href = buildWhatsAppInvoiceUrl(orderData);
       openModal("invoiceModal");
+      pollCustomerOrderLive(false);
+      if (customerOrderPoller) clearInterval(customerOrderPoller);
+      customerOrderPoller = setInterval(() => pollCustomerOrderLive(false), 3000);
       showToastBadge(`নতুন ${finalPaid}৳ অ্যাডভান্স অর্ডার (${orderData.id}) লিস্টে যুক্ত হয়েছে!`);
 
       e.target.reset();
@@ -3407,6 +3423,92 @@
             submitOrder(ev);
           }
         });
+      }
+    });
+
+  
+    let customerOrderPoller = null;
+    let lastNotifiedApprovedOrderId = null;
+    let latestFetchedCustomerOrder = null;
+
+    function openLatestApprovedInvoice() {
+      if (!latestFetchedCustomerOrder) return;
+      showInvoice(latestFetchedCustomerOrder);
+    }
+
+    function renderCustomerLiveCard(orderObj) {
+      const card = document.getElementById("customerLiveOrderCard");
+      const titleEl = document.getElementById("custLiveStatusTitle");
+      const subEl = document.getElementById("custLiveStatusSub");
+      const actEl = document.getElementById("custLiveInvoiceActions");
+      if (!card || !titleEl || !subEl || !actEl) return;
+
+      if (!orderObj) {
+        card.style.display = "none";
+        return;
+      }
+
+      latestFetchedCustomerOrder = orderObj;
+      card.style.display = "block";
+      const isApproved = Boolean(orderObj.approved || !(orderObj.status || "").includes("Pending"));
+
+      if (isApproved) {
+        card.style.borderColor = "#16A34A";
+        card.style.background = "#ECFDF5";
+        titleEl.style.color = "#166534";
+        titleEl.innerText = `🎉 অভিনন্দন! আপনার অর্ডার (${orderObj.id}) অ্যাপ্রুভ হয়েছে — ইনভয়েস তৈরি হয়ে গেছে!`;
+        subEl.innerText = `কাস্টমার: ${orderObj.name} | মোট বিল: ${orderObj.grandTotal}৳ | অ্যাডভান্স: ${orderObj.paidAmount}৳ | বাকি: ${orderObj.dueAmount}৳`;
+        actEl.style.display = "flex";
+        actEl.innerHTML = `
+          <button type="button" class="btn btn-primary" style="padding:8px 14px; font-size:0.86rem;" onclick="openLatestApprovedInvoice()">📄 অফিশিয়াল ইনভয়েস দেখুন / ডাউনলোড করুন</button>
+          <a href="${buildWhatsAppInvoiceUrl(orderObj)}" target="_blank" class="btn btn-wa" style="padding:8px 14px; font-size:0.86rem;">📲 WhatsApp-এ ইনভয়েস পাঠান</a>
+        `;
+
+        if (lastNotifiedApprovedOrderId !== orderObj.id) {
+          lastNotifiedApprovedOrderId = orderObj.id;
+          showToastBadge(`🎉 অর্ডার ${orderObj.id} অ্যাপ্রুভ হয়েছে! এখন ইনভয়েস দেখতে পারবেন।`);
+          const invModal = document.getElementById("invoiceModal");
+          if (invModal && invModal.style.display === "block") {
+            showInvoice(orderObj);
+          }
+        }
+      } else {
+        card.style.borderColor = "#F59E0B";
+        card.style.background = "#FFFBEB";
+        titleEl.style.color = "#92400E";
+        titleEl.innerText = `⏳ আপনার অর্ডার (${orderObj.id}) অ্যাপ্রুভের অপেক্ষায় Pending আছে`;
+        subEl.innerText = `কাস্টমার: ${orderObj.name} | অ্যাডভান্স: ${orderObj.paidAmount}৳ | অ্যাডমিন অ্যাপ্রুভ করলেই এখানে ইনভয়েস বাটন চলে আসবে।`;
+        actEl.style.display = "none";
+      }
+    }
+
+    async function pollCustomerOrderLive(showAlertIfNotReady = false) {
+      const lastId = localStorage.getItem("coreads_last_order_id");
+      if (!lastId) return;
+      const safeKey = String(lastId).replace(/[^a-zA-Z0-9_-]/g, "_");
+      try {
+        const res = await fetch(`${FIREBASE_DB_BASE}/orders/${safeKey}.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const remoteOrd = await res.json();
+        if (remoteOrd && remoteOrd.id) {
+          const merged = mergeOrdersSafely([remoteOrd], getLocalOrders());
+          saveLocalOrders(merged);
+          renderCustomerLiveCard(remoteOrd);
+          if (showAlertIfNotReady && !remoteOrd.approved && (remoteOrd.status || "").includes("Pending")) {
+            alert("আপনার অর্ডারটি এখনো Pending অবস্থায় আছে। অ্যাডমিন অ্যাপ্রুভ করলেই এখানে ইনভয়েস চলে আসবে।");
+          }
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      const lastId = localStorage.getItem("coreads_last_order_id");
+      if (lastId) {
+        const localMatch = getLocalOrders().find(o => o.id === lastId);
+        if (localMatch) renderCustomerLiveCard(localMatch);
+        pollCustomerOrderLive(false);
+        if (customerOrderPoller) clearInterval(customerOrderPoller);
+        customerOrderPoller = setInterval(() => pollCustomerOrderLive(false), 3000);
       }
     });
 
