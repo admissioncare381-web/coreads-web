@@ -1047,6 +1047,26 @@
             </div>
           </div>
 
+          <div id="extraChargeBox" style="background:#FFF7ED; border:1.5px solid #FDBA74; border-radius:12px; padding:11px 13px; margin-bottom:13px;">
+            <label style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px; font-size:0.88rem; color:#9A3412; font-weight:800;">
+              <input type="checkbox" id="hasExtraChargeCheck" onchange="toggleExtraChargeInput()" style="width:18px; height:18px;">
+              <span>➕ অতিরিক্ত চার্জ যোগ করুন (প্যাকেজের বাইরে অতিরিক্ত সেকেন্ড বা কাস্টম কাজের চার্জ)</span>
+            </label>
+            <div id="extraChargeInputWrap" style="display:none; margin-top:9px;">
+              <div class="form-row-2" style="gap:10px; margin-bottom:0;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="extraChargeAmountInput" style="font-size:0.82rem; color:#9A3412;">অতিরিক্ত চার্জ (টাকা) *</label>
+                  <input type="number" id="extraChargeAmountInput" min="0" placeholder="যেমন: 300" oninput="calculateTotal(false)">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="extraChargeReasonInput" style="font-size:0.82rem; color:#9A3412;">অতিরিক্ত চার্জের বিবরণ (ঐচ্ছিক)</label>
+                  <input type="text" id="extraChargeReasonInput" placeholder="যেমন: অতিরিক্ত ১৫ সেকেন্ড / ভয়েসওভার" oninput="calculateTotal(false)">
+                </div>
+              </div>
+              <div id="extraChargeInfoText" style="margin-top:6px; font-size:0.82rem; font-weight:700; color:#C2410C;"></div>
+            </div>
+          </div>
+
           <div id="prevAdvanceTrxBox" style="background:#F0FDF4; border:1.5px solid #86EFAC; border-radius:12px; padding:11px 13px; margin-bottom:13px;">
             <label style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px; font-size:0.88rem; color:#065F46; font-weight:800;">
               <input type="checkbox" id="hasPrevAdvanceCheck" onchange="togglePrevAdvanceInput()" style="width:18px; height:18px;">
@@ -2244,6 +2264,22 @@
     }
 
 
+    function toggleExtraChargeInput() {
+      const chk = document.getElementById("hasExtraChargeCheck");
+      const wrap = document.getElementById("extraChargeInputWrap");
+      if (!chk || !wrap) return;
+      wrap.style.display = chk.checked ? "block" : "none";
+      if (!chk.checked) {
+        const amtInp = document.getElementById("extraChargeAmountInput");
+        if (amtInp) amtInp.value = "";
+        const rsnInp = document.getElementById("extraChargeReasonInput");
+        if (rsnInp) rsnInp.value = "";
+        const info = document.getElementById("extraChargeInfoText");
+        if (info) info.innerText = "";
+      }
+      calculateTotal(false);
+    }
+
     function togglePrevAdvanceInput() {
       const chk = document.getElementById("hasPrevAdvanceCheck");
       const wrap = document.getElementById("prevAdvanceInputWrap");
@@ -2322,24 +2358,40 @@
         }
       }
 
+      const hasExtraChk = Boolean(document.getElementById("hasExtraChargeCheck")?.checked);
+      const extraChargeCost = hasExtraChk ? Math.max(0, Math.floor(Number(document.getElementById("extraChargeAmountInput")?.value || 0))) : 0;
+      const extraChargeReason = hasExtraChk ? (document.getElementById("extraChargeReasonInput")?.value || "").trim() : "";
+
+      const extraInfoEl = document.getElementById("extraChargeInfoText");
+      if (extraInfoEl && hasExtraChk) {
+        if (extraChargeCost > 0) {
+          extraInfoEl.innerText = `✔ অতিরিক্ত চার্জ ${extraChargeCost}৳${extraChargeReason ? ' (' + extraChargeReason + ')' : ''} মোট বিলের সাথে যোগ হয়েছে।`;
+        } else {
+          extraInfoEl.innerText = "প্যাকেজের বাইরে অতিরিক্ত সেকেন্ড বা কাজের চার্জ (টাকা) লিখলে মোট বিলের সাথে স্বয়ংক্রিয়ভাবে যোগ হবে।";
+        }
+      }
+
       const isFullPayOnly = Boolean(isBoostOnly || isPosterPageCombo);
       const effectiveDiscountPct = isBoostOnly ? 0 : discountPercent;
       const discount = isBoostOnly ? 0 : Math.round((pkgPrice * effectiveDiscountPct) / 100);
-      const grandTotal = Math.max(0, (pkgPrice - discount) + boostCost);
+      const grandTotal = Math.max(0, (pkgPrice - discount) + boostCost + extraChargeCost);
 
-      // For Boost Only and Poster & Page Setup, 100% full payment is required upfront (no 50% or custom advance)
-      const defaultAdvance = isFullPayOnly
-        ? grandTotal
-        : Math.ceil((grandTotal * Number(siteSettings.advancePercent)) / 100);
-
-      const advanceAmount = isFullPayOnly
-        ? grandTotal
-        : ((customAdvanceValue !== null) ? Math.min(grandTotal, Math.max(0, customAdvanceValue)) : defaultAdvance);
       const hasPrevChk = Boolean(document.getElementById("hasPrevAdvanceCheck")?.checked);
       const prevTrxVal = (document.getElementById("prevTrxIdInput")?.value || "").trim();
       const manualPrevAmt = Math.max(0, Number(document.getElementById("prevAdvanceAmountInput")?.value || 0));
       const matchedPrevOrder = hasPrevChk ? findPreviousAdvanceOrder(prevTrxVal) : null;
       const prevPaidAmt = hasPrevChk ? (manualPrevAmt > 0 ? manualPrevAmt : (matchedPrevOrder ? Number(matchedPrevOrder.paidAmount || 0) : 0)) : 0;
+
+      // For Boost Only and Poster & Page Setup, 100% full payment is required upfront;
+      // When paying 2nd installment after previous advance, default to remaining balance (including any extra charge)
+      const remainingAfterPrev = Math.max(0, grandTotal - prevPaidAmt);
+      const defaultAdvance = isFullPayOnly
+        ? grandTotal
+        : (hasPrevChk && prevPaidAmt > 0 ? remainingAfterPrev : Math.ceil((grandTotal * Number(siteSettings.advancePercent)) / 100));
+
+      const advanceAmount = isFullPayOnly
+        ? grandTotal
+        : ((customAdvanceValue !== null) ? Math.min(grandTotal, Math.max(0, customAdvanceValue)) : defaultAdvance);
       const combinedPaidAmt = hasPrevChk ? (prevPaidAmt + advanceAmount) : advanceAmount;
       const dueAmount = Math.max(0, grandTotal - combinedPaidAmt);
       const currentPct = grandTotal > 0 ? Math.round((advanceAmount / grandTotal) * 100) : 0;
@@ -2365,6 +2417,7 @@
       document.getElementById("billBreakdown").innerHTML = `
         <div class="bill-row"><span>প্যাকেজ (${pkg.name}):</span><strong>${pkgPrice}৳</strong></div>
         <div class="bill-row"><span>বুস্টিং সার্ভিস (${boostEnabled ? '$' + boostDollars + ' × ' + siteSettings.dollarRate + '৳' : 'নেওয়া হয়নি'}):</span><strong>${boostCost}৳</strong></div>
+        ${extraChargeCost > 0 ? `<div class="bill-row" style="color:#C2410C;"><span>➕ অতিরিক্ত চার্জ${extraChargeReason ? ' (' + extraChargeReason + ')' : ''}:</span><strong>+${extraChargeCost}৳</strong></div>` : ''}
         <div class="bill-row"><span>কুপন ডিসকাউন্ট:</span><strong>-${discount}৳</strong></div>
         <div class="bill-row total"><span>মোট প্যাকেজ বিল:</span><span>${grandTotal}৳</span></div>
 
@@ -2406,7 +2459,7 @@
         subBtn.innerText = `✅ অর্ডার কনফার্ম করুন (${grandTotal}৳) ও ইনভয়েস তৈরি করুন`;
       }
       syncCouponVisibility();
-      return { pkgName: activePkgLabel, pkgPrice, boostEnabled, boostDollars, boostCost, discount, grandTotal, advanceAmount, dueAmount };
+      return { pkgName: activePkgLabel, pkgPrice, boostEnabled, boostDollars, boostCost, extraChargeCost, extraChargeReason, discount, grandTotal, advanceAmount, dueAmount };
     }
 
     // =========================================================================
@@ -2426,6 +2479,7 @@
         `━━━━━━━━━━━━━━━━━━━━\n` +
         `🎬 *প্যাকেজ:* ${o.pkgName} (${o.pkgPrice}৳)\n` +
         `🚀 *বুস্টিং:* ${o.boostText}\n` +
+        (Number(o.extraChargeCost || 0) > 0 ? `➕ *অতিরিক্ত চার্জ:* +${o.extraChargeCost}৳${o.extraChargeReason ? ' (' + o.extraChargeReason + ')' : ''}\n` : ``) +
         `🎁 *ডিসকাউন্ট:* -${o.discount}৳\n` +
         `💰 *মোট বিল:* ${o.grandTotal}৳\n` +
         `✅ *পেইড (অ্যাডভান্স):* ${o.paidAmount}৳\n` +
@@ -2528,6 +2582,8 @@
         pkgPrice: calc.pkgPrice,
         boostText: calc.boostEnabled ? `$${calc.boostDollars} (${calc.boostCost}৳)` : "নেই",
         boostCost: calc.boostCost,
+        extraChargeCost: calc.extraChargeCost || 0,
+        extraChargeReason: calc.extraChargeReason || "",
         discount: calc.discount,
         grandTotal: calc.grandTotal,
         paidAmount: finalPaid,
@@ -2543,10 +2599,16 @@
         currentInstallmentPaid: currentInstallmentPaid,
         isSecondInstallment: hasPrevAdvance,
         note: (() => {
+          const parts = [];
           const baseN = document.getElementById("orderNote").value.trim();
-          if (!hasPrevAdvance) return baseN;
-          const adjNote = `২য় কিস্তি/অ্যাডজাস্টমেন্ট | আগের TrxID: ${prevTrxId || 'N/A'} (আগের পেইড: ${prevPaidBase}৳ + বর্তমান: ${currentInstallmentPaid}৳ = মোট পেইড: ${finalPaid}৳)`;
-          return baseN ? `${baseN} | ${adjNote}` : adjNote;
+          if (baseN) parts.push(baseN);
+          if ((calc.extraChargeCost || 0) > 0) {
+            parts.push(`অতিরিক্ত চার্জ: +${calc.extraChargeCost}৳${calc.extraChargeReason ? ' (' + calc.extraChargeReason + ')' : ''}`);
+          }
+          if (hasPrevAdvance) {
+            parts.push(`২য় কিস্তি/অ্যাডজাস্টমেন্ট | আগের TrxID: ${prevTrxId || 'N/A'} (আগের পেইড: ${prevPaidBase}৳ + বর্তমান: ${currentInstallmentPaid}৳ = মোট পেইড: ${finalPaid}৳)`);
+          }
+          return parts.join(" | ");
         })(),
         approved: false,
         status: hasPrevAdvance
@@ -2684,6 +2746,11 @@
                 <td>বুস্টিং সার্ভিস: ${o.boostText}</td>
                 <td style="text-align:right;">${o.boostCost}৳</td>
               </tr>
+              ${Number(o.extraChargeCost || 0) > 0 ? `
+              <tr style="background:#FFF7ED; color:#C2410C;">
+                <td>➕ অতিরিক্ত চার্জ${o.extraChargeReason ? ' (' + o.extraChargeReason + ')' : ''}</td>
+                <td style="text-align:right;"><strong>+${o.extraChargeCost}৳</strong></td>
+              </tr>` : ''}
               <tr>
                 <td>কুপন ডিসকাউন্ট</td>
                 <td style="text-align:right;">-${o.discount}৳</td>
