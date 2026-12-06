@@ -1013,7 +1013,7 @@
             </div>
             <div class="form-group">
               <label>মোবাইল / WhatsApp নম্বর *</label>
-              <input type="tel" id="custPhone" required placeholder="01XXXXXXXXX">
+              <input type="tel" id="custPhone" required placeholder="01XXXXXXXXX" oninput="renderCustomerProfileByPhone(this.value)">
             </div>
           </div>
 
@@ -1917,7 +1917,7 @@
     // =========================================================================
     // ৪. প্যাকেজ, পেমেন্ট মেথড ড্রপডাউন, রিভিউ ও ডেমো ভিডিও রেন্ডার
     // =========================================================================
-    function renderPackages() {
+        function renderPackages() {
       const rate = Number(siteSettings.dollarRate || 150);
       const minD = Number(siteSettings.minDollar || 10);
       document.getElementById("rateBadge").innerText = `প্রতি ডলার = ${rate}৳`;
@@ -1934,9 +1934,9 @@
       const grid = document.getElementById("packagesGrid");
       grid.innerHTML = siteSettings.packages.map((p, idx) => {
         const isComboCard = (p.id === "poster_page_combo");
-        const orderAction = isComboCard ? `openPosterPagePopup(${idx}, false)` : `selectPackage(${idx}, false)`;
-        const boostAction = `openBoostingPopupPage(${idx})`;
-        const cardClickAttr = isComboCard ? `onclick="openPosterPagePopup(${idx}, false)" style="cursor:pointer;"` : ``;
+        const orderAction = `selectPackage(${idx}, false)`;
+        const boostAction = `selectPackage(${idx}, true)`;
+        const cardClickAttr = `onclick="selectPackage(${idx}, false)" style="cursor:pointer;"`;
         return `
         <div class="pkg-card ${p.popular ? 'popular' : ''}" ${cardClickAttr}>
           ${p.popular ? '<span class="popular-tag">জনপ্রিয়</span>' : ''}
@@ -1947,9 +1947,9 @@
             <ul class="pkg-features">
               ${(p.features || []).map(f => `<li>${f}</li>`).join("")}
             </ul>
-            ${isComboCard ? `<div class="pkg-boost-pill">✨ ক্লিক করে পোস্টার বা পেইজ সেটআপ বেছে নিন</div>` : ``}
+            ${isComboCard ? `<div class="pkg-boost-pill">✨ ক্লিক করে অর্ডার পেজে যান</div>` : ``}
           </div>
-<div class="pkg-btn-row" onclick="event.stopPropagation();">${(p.id === "boost_only" || p.isBoostOnly) ? `<button class="btn btn-primary" style="grid-column:1 / -1;" onclick="selectPackage(${idx}, true)">🚀 শুধু বুস্টিং অর্ডার করুন</button>` : `<button class="btn btn-primary" onclick="${orderAction}">${isComboCard ? 'ভেতরে দেখুন ও বাছুন' : 'অর্ডার করুন'}</button><button class="btn btn-boost-card" onclick="${boostAction}">🚀 বুস্টিং সহ</button>`}</div>
+          <div class="pkg-btn-row" onclick="event.stopPropagation();">${(p.id === "boost_only" || p.isBoostOnly) ? `<button class="btn btn-primary" style="grid-column:1 / -1;" onclick="selectPackage(${idx}, true)">🚀 শুধু বুস্টিং অর্ডার করুন</button>` : `<button class="btn btn-primary" onclick="${orderAction}">অর্ডার করুন</button><button class="btn btn-boost-card" onclick="${boostAction}">🚀 বুস্টিং সহ</button>`}</div>
         </div>
       `}).join("");
 
@@ -1960,7 +1960,7 @@
       calculateTotal(true);
     }
 
-    function renderReviews() {
+function renderReviews() {
       const grid = document.getElementById("reviewsGrid");
       if (!grid) return;
       grid.innerHTML = customerReviews.map((r, i) => `
@@ -2135,18 +2135,26 @@
     // =========================================================================
     // ৫. বুস্টিং, কুপন ও কাস্টমাইজ অ্যাডভান্স পেমেন্ট হিসাব
     // =========================================================================
-    function selectPackage(idx, withBoost) {
-      document.getElementById("pkgSelect").value = idx;
+        function selectPackage(idx, withBoost) {
+      const pkgSelectEl = document.getElementById("pkgSelect");
+      if (pkgSelectEl) pkgSelectEl.value = idx;
       const boostCheckbox = document.getElementById("enableBoost");
-      boostCheckbox.checked = Boolean(withBoost);
-      if (boostCheckbox.checked && parseInt(document.getElementById("boostDollars").value || 0) < siteSettings.minDollar) {
-        document.getElementById("boostDollars").value = siteSettings.minDollar;
+      if (boostCheckbox) {
+        boostCheckbox.checked = Boolean(withBoost);
+        const boostWrap = document.getElementById("boostInputWrap");
+        if (boostWrap) boostWrap.style.display = boostCheckbox.checked ? "block" : "none";
+        if (boostCheckbox.checked) {
+          const boostDolEl = document.getElementById("boostDollars");
+          if (boostDolEl && parseInt(boostDolEl.value || 0) < Number(siteSettings.minDollar || 10)) {
+            boostDolEl.value = Number(siteSettings.minDollar || 10);
+          }
+        }
       }
       calculateTotal(true);
-      openOrderPopupPage(idx);
+      navigateToPage(null, "order");
     }
 
-    function toggleBoostInput() {
+function toggleBoostInput() {
       const checked = document.getElementById("enableBoost").checked;
       const wrap = document.getElementById("boostInputWrap");
       wrap.style.display = checked ? "block" : "none";
@@ -2307,9 +2315,88 @@
       return pool.find(o => String(o.trxId || "").trim().toLowerCase() === q) || null;
     }
 
-    function calculateTotal(resetCustom = false) {
-      if (resetCustom) customAdvanceValue = null;
-      const pkgIdx = parseInt(document.getElementById("pkgSelect").value || 0);
+        window.mainPrevOpen = false;
+    window.mainPayNowOpen = false;
+    window.mainPrevAmtVal = "";
+    window.mainPrevTrxVal = "";
+    window.mainCurTrxVal = "";
+
+    function getActiveMethodThemeColor() {
+      const m = siteSettings.paymentMethods.find(x => x.id === selectedPayId) || siteSettings.paymentMethods[0];
+      return (m && m.themeColor) ? m.themeColor : "#E2136E";
+    }
+
+    function toggleMainPrevBox() {
+      window.mainPrevOpen = !window.mainPrevOpen;
+      const box = document.getElementById("mainPrevBox");
+      if (box) box.style.display = window.mainPrevOpen ? "block" : "none";
+      if (window.mainPrevOpen) {
+        setTimeout(() => {
+          const el = document.getElementById("prevAdvanceAmountInput");
+          if (el) el.focus();
+        }, 25);
+      }
+      refreshMainOrderSummaryOnly();
+    }
+
+    function toggleMainPayNowBox(defaultAmt) {
+      window.mainPayNowOpen = !window.mainPayNowOpen;
+      if (window.mainPayNowOpen && (customAdvanceValue === null || customAdvanceValue === 0)) {
+        customAdvanceValue = Math.max(0, Number(defaultAmt || 0));
+        const payInp = document.getElementById("customAdvanceInput");
+        if (payInp) payInp.value = customAdvanceValue;
+      }
+      const box = document.getElementById("mainPayNowBox");
+      if (box) box.style.display = window.mainPayNowOpen ? "block" : "none";
+      if (window.mainPayNowOpen) {
+        setTimeout(() => {
+          const el = document.getElementById("payNowExtraAmtInput");
+          if (el) el.focus();
+        }, 25);
+      }
+      refreshMainOrderSummaryOnly();
+    }
+
+    function onAdvanceAmtDirectInput(val) {
+      checkCouponInputState();
+      customAdvanceValue = (val === "") ? 0 : Math.max(0, Math.floor(Number(val) || 0));
+      const payNowExtra = document.getElementById("payNowExtraAmtInput");
+      if (payNowExtra && document.activeElement !== payNowExtra) {
+        payNowExtra.value = customAdvanceValue;
+      }
+      refreshMainOrderSummaryOnly();
+    }
+
+    function onPayNowBoxAmtInput(val) {
+      checkCouponInputState();
+      customAdvanceValue = (val === "") ? 0 : Math.max(0, Math.floor(Number(val) || 0));
+      const advInp = document.getElementById("customAdvanceInput");
+      if (advInp && document.activeElement !== advInp) {
+        advInp.value = customAdvanceValue;
+      }
+      refreshMainOrderSummaryOnly();
+    }
+
+    function onMainPrevAmtInput(val) {
+      window.mainPrevAmtVal = (val === "") ? "" : Math.max(0, Number(val) || 0);
+      refreshMainOrderSummaryOnly();
+    }
+
+    function onMainPrevTrxInput(val) {
+      window.mainPrevTrxVal = val;
+      refreshMainOrderSummaryOnly();
+    }
+
+    function onMainCurTrxInput(val) {
+      window.mainCurTrxVal = val;
+      const mainTrx = document.getElementById("trxId");
+      if (mainTrx && document.activeElement !== mainTrx) {
+        mainTrx.value = val;
+      }
+    }
+
+    function computeCurrentOrderNumbers() {
+      const pkgIdx = parseInt(document.getElementById("pkgSelect")?.value || 0);
       const pkg = siteSettings.packages[pkgIdx] || siteSettings.packages[0];
       const isBoostOnly = Boolean(pkg && (pkg.id === "boost_only" || pkg.isBoostOnly));
       const isPosterPageCombo = Boolean(pkg && pkg.id === "poster_page_combo");
@@ -2332,6 +2419,213 @@
       }
 
       const boostCheckbox = document.getElementById("enableBoost");
+      const boostEnabled = isBoostOnly ? true : Boolean(boostCheckbox && boostCheckbox.checked);
+      let boostDollars = 0;
+      let boostCost = 0;
+      if (boostEnabled) {
+        boostDollars = Math.max(Number(siteSettings.minDollar || 10), parseInt(document.getElementById("boostDollars")?.value || siteSettings.minDollar || 10));
+        boostCost = boostDollars * Number(siteSettings.dollarRate || 150);
+      }
+
+      const isFullPayOnly = Boolean(isBoostOnly || isPosterPageCombo);
+      const effectiveDiscountPct = isBoostOnly ? 0 : discountPercent;
+      const discount = isBoostOnly ? 0 : Math.round((pkgPrice * effectiveDiscountPct) / 100);
+      const baseTotal = Math.max(0, (pkgPrice - discount) + boostCost);
+
+      const prevAmtInpEl = document.getElementById("prevAdvanceAmountInput");
+      const prevTrxInpEl = document.getElementById("prevTrxIdInput");
+      const rawPrevAmt = prevAmtInpEl ? Number(prevAmtInpEl.value || 0) : Number(window.mainPrevAmtVal || 0);
+      const rawPrevTrx = prevTrxInpEl ? String(prevTrxInpEl.value || "").trim() : String(window.mainPrevTrxVal || "").trim();
+      const hasPrev = Boolean(rawPrevAmt > 0 || rawPrevTrx.length > 0);
+      const prevPaidAmt = hasPrev ? Math.max(0, rawPrevAmt) : 0;
+
+      const videoNetTotal = Math.max(0, pkgPrice - discount);
+      const videoAdvance = isFullPayOnly
+        ? videoNetTotal
+        : Math.ceil((videoNetTotal * Number(siteSettings.advancePercent || 50)) / 100);
+      const requiredWithBoostAdvance = boostCost + videoAdvance;
+
+      const remainingAfterPrev = Math.max(0, baseTotal - prevPaidAmt);
+      const defaultAdvance = isFullPayOnly
+        ? remainingAfterPrev
+        : (boostEnabled
+            ? Math.max(requiredWithBoostAdvance, hasPrev && prevPaidAmt > 0 ? Math.max(boostCost, remainingAfterPrev) : requiredWithBoostAdvance)
+            : (hasPrev && prevPaidAmt > 0 ? remainingAfterPrev : Math.ceil((baseTotal * Number(siteSettings.advancePercent || 50)) / 100)));
+
+      const advInpEl = document.getElementById("customAdvanceInput");
+      let advanceAmount = isFullPayOnly
+        ? baseTotal
+        : ((customAdvanceValue !== null) ? Math.max(0, customAdvanceValue) : defaultAdvance);
+      if (boostEnabled && customAdvanceValue !== null && advanceAmount < boostCost) {
+        advanceAmount = boostCost;
+      }
+      if (advInpEl && document.activeElement !== advInpEl) {
+        advInpEl.value = advanceAmount;
+      }
+
+      const combinedPaidAmt = hasPrev ? (prevPaidAmt + advanceAmount) : advanceAmount;
+      const extraChargeCost = Math.max(0, combinedPaidAmt - baseTotal);
+      const extraChargeReason = extraChargeCost > 0 ? "প্যাকেজের বাইরে অতিরিক্ত পেমেন্ট" : "";
+      const grandTotal = baseTotal + extraChargeCost;
+      const dueAmount = Math.max(0, grandTotal - combinedPaidAmt);
+      const currentPct = grandTotal > 0 ? Math.round((advanceAmount / grandTotal) * 100) : 0;
+
+      return {
+        pkg, pkgName: activePkgLabel, pkgPrice, boostEnabled, boostDollars, boostCost,
+        extraChargeCost, extraChargeReason, discount, baseTotal, grandTotal,
+        defaultAdvance, advanceAmount, prevPaidAmt, prevTrxVal: rawPrevTrx,
+        hasPrev, combinedPaidAmt, dueAmount, currentPct, isFullPayOnly, isPosterPageCombo
+      };
+    }
+
+    function refreshMainOrderSummaryOnly() {
+      const c = computeCurrentOrderNumbers();
+      const methodColor = getActiveMethodThemeColor();
+
+      const rowsEl = document.getElementById("mainBillRows");
+      if (rowsEl) {
+        rowsEl.innerHTML = `
+          <div class="bill-row"><span>প্যাকেজ (${c.pkg.name}):</span><strong>${c.pkgPrice}৳</strong></div>
+          <div class="bill-row"><span>বুস্টিং সার্ভিস (${c.boostEnabled ? '$' + c.boostDollars + ' × ' + siteSettings.dollarRate + '৳' : 'নেওয়া হয়নি'}):</span><strong>${c.boostCost}৳</strong></div>
+          ${c.extraChargeCost > 0 ? `<div class="bill-row" style="color:#C2410C;"><span>➕ অতিরিক্ত চার্জ (${c.extraChargeReason}):</span><strong>+${c.extraChargeCost}৳</strong></div>` : ''}
+          <div class="bill-row"><span>কুপন ডিসকাউন্ট:</span><strong>-${c.discount}৳</strong></div>
+          <div class="bill-row total"><span>মোট প্যাকেজ বিল:</span><span>${c.grandTotal}৳</span></div>
+        `;
+      }
+
+      const advBadge = document.getElementById("advPctBadge");
+      if (advBadge) {
+        advBadge.innerText = c.isFullPayOnly
+          ? '(১০০% সম্পূর্ণ টাকা একবারে পরিশোধ করতে হবে)'
+          : `(${c.currentPct}% পেমেন্ট • ৫০% বা ইচ্ছামতো টাকা বসাতে পারবেন)`;
+      }
+
+      const prevBtn = document.getElementById("mainPrevBtn");
+      if (prevBtn) {
+        prevBtn.style.background = methodColor;
+        prevBtn.style.borderColor = methodColor;
+        prevBtn.style.color = "#fff";
+      }
+      const prevBtnAmt = document.getElementById("mainPrevBtnAmt");
+      if (prevBtnAmt) prevBtnAmt.innerText = c.prevPaidAmt > 0 ? `(${c.prevPaidAmt}৳)` : "";
+
+      const payNowBtn = document.getElementById("mainPayNowBtn");
+      if (payNowBtn) {
+        payNowBtn.style.background = "#16A34A";
+        payNowBtn.style.borderColor = "#16A34A";
+        payNowBtn.style.color = "#fff";
+      }
+      const payNowBtnAmt = document.getElementById("mainPayNowBtnAmt");
+      if (payNowBtnAmt) payNowBtnAmt.innerText = `${c.advanceAmount}৳`;
+
+      const prevBox = document.getElementById("mainPrevBox");
+      if (prevBox) {
+        prevBox.style.borderColor = methodColor;
+      }
+
+      const combinedLine = document.getElementById("mainCombinedPaidLine");
+      if (combinedLine) {
+        combinedLine.innerHTML = c.hasPrev
+          ? `<div class="bill-row" style="color:#065F46; font-weight:800; margin-top:8px;"><span>🔁 আগে পেমেন্ট (${c.prevPaidAmt}৳) + এখন পেমেন্ট (${c.advanceAmount}৳):</span><span>${c.combinedPaidAmt}৳</span></div>`
+          : '';
+      }
+
+      const dueEl = document.getElementById("dueAmountDisplay");
+      if (dueEl) dueEl.innerText = `${c.dueAmount}৳`;
+
+      const subBtn = document.getElementById("submitOrderBtn");
+      if (subBtn && !subBtn.disabled) {
+        subBtn.innerText = `✅ অর্ডার কনফার্ম করুন (${c.combinedPaidAmt}৳ পেইড / ${c.grandTotal}৳ মোট) ও ইনভয়েস তৈরি করুন`;
+      }
+    }
+
+    function ensureMainBillSkeleton() {
+      const container = document.getElementById("billBreakdown");
+      if (!container || document.getElementById("customAdvanceInput")) return false;
+      const c = computeCurrentOrderNumbers();
+      const methodColor = getActiveMethodThemeColor();
+
+      container.innerHTML = `
+        <div id="mainBillRows"></div>
+
+        <!-- ৫০% অ্যাডভান্স করুন — কাস্টমার ইচ্ছামতো অ্যামাউন্ট বসাইতে পারবে -->
+        <div class="advance-custom-box">
+          <div class="advance-custom-top">
+            <div>
+              <span style="font-weight:800; font-size:0.96rem; display:block;">💳 ${siteSettings.advancePercent || 50}% অ্যাডভান্স করুন:</span>
+              <small id="advPctBadge" style="color:#065F46; font-weight:700;"></small>
+            </div>
+            <div class="advance-custom-input-wrap">
+              <input type="number" id="customAdvanceInput" min="0" max="999999" value="${c.advanceAmount}" ${c.isFullPayOnly ? 'readonly' : ''}
+                oninput="onAdvanceAmtDirectInput(this.value)" title="এখানে অ্যাডভান্স টাকার পরিমাণ লিখুন">
+              <strong style="font-size:1.08rem; color:var(--success);">৳</strong>
+            </div>
+          </div>
+
+          <div class="form-row-2" style="gap:8px; margin-top:10px; margin-bottom:0;">
+            <button type="button" id="mainPrevBtn" class="adv-mini-btn"
+              style="padding:9px 10px; font-size:0.86rem; font-weight:800; background:${methodColor}; border:1.5px solid ${methodColor}; color:#fff; width:100%;"
+              onclick="toggleMainPrevBox()">
+              🔁 আগে পেমেন্ট করেছি <span id="mainPrevBtnAmt"></span>
+            </button>
+            <button type="button" id="mainPayNowBtn" class="adv-mini-btn"
+              style="padding:9px 10px; font-size:0.86rem; font-weight:800; background:#16A34A; border:1.5px solid #16A34A; color:#fff; width:100%;"
+              onclick="toggleMainPayNowBox(${c.grandTotal})">
+              ✅ এখন পেমেন্ট করুন (<span id="mainPayNowBtnAmt">${c.advanceAmount}৳</span>)
+            </button>
+          </div>
+
+          <!-- আগে পেমেন্ট করেছি -> দুইটা বক্স: টাকার অ্যামাউন্ট ও ট্রানজেকশন আইডি -->
+          <div id="mainPrevBox" style="display:${window.mainPrevOpen ? 'block' : 'none'}; background:#fff; border:2px solid ${methodColor}; border-radius:12px; padding:11px; margin-top:10px;">
+            <div class="form-row-2" style="gap:10px; margin-bottom:0;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:0.8rem; color:var(--navy);">আগে পেমেন্ট করেছি (টাকার অ্যামাউন্ট)</label>
+                <input type="number" id="prevAdvanceAmountInput" min="0" value="${window.mainPrevAmtVal}" placeholder="যেমন: 500" oninput="onMainPrevAmtInput(this.value)">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:0.8rem; color:var(--navy);">আগের ট্রানজেকশন আইডি</label>
+                <input type="text" id="prevTrxIdInput" value="${String(window.mainPrevTrxVal || '').replace(/"/g, '&quot;')}" placeholder="আগের TrxID লিখুন" oninput="onMainPrevTrxInput(this.value)">
+              </div>
+            </div>
+          </div>
+
+          <!-- এখন পেমেন্ট করুন -> দুইটা বক্স: টাকার অ্যামাউন্ট ও ট্রানজেকশন আইডি -->
+          <div id="mainPayNowBox" style="display:${window.mainPayNowOpen ? 'block' : 'none'}; background:#fff; border:2px solid #16A34A; border-radius:12px; padding:11px; margin-top:10px;">
+            <div class="form-row-2" style="gap:10px; margin-bottom:0;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:0.8rem; color:#065F46;">এখন পেমেন্ট করুন (টাকার অ্যামাউন্ট)</label>
+                <input type="number" id="payNowExtraAmtInput" min="0" value="${c.advanceAmount}" placeholder="টাকার পরিমাণ" oninput="onPayNowBoxAmtInput(this.value)">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:0.8rem; color:#065F46;">এখনকার ট্রানজেকশন আইডি</label>
+                <input type="text" id="payNowTrxInput" value="${String(window.mainCurTrxVal || '').replace(/"/g, '&quot;')}" placeholder="এখনকার TrxID লিখুন" oninput="onMainCurTrxInput(this.value)">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="mainCombinedPaidLine"></div>
+        <div class="due-highlight">
+          <span>⏳ বাকি থাকবে (ডেলিভারির সময়):</span>
+          <span id="dueAmountDisplay">${c.dueAmount}৳</span>
+        </div>
+      `;
+      return true;
+    }
+
+    function calculateTotal(resetCustom = false) {
+      if (resetCustom) {
+        customAdvanceValue = null;
+        window.mainPrevAmtVal = "";
+        window.mainPrevTrxVal = "";
+        window.mainCurTrxVal = "";
+      }
+
+      const pkgIdx = parseInt(document.getElementById("pkgSelect").value || 0);
+      const pkg = siteSettings.packages[pkgIdx] || siteSettings.packages[0];
+      const isBoostOnly = Boolean(pkg && (pkg.id === "boost_only" || pkg.isBoostOnly));
+
+      const boostCheckbox = document.getElementById("enableBoost");
       const boostInputWrap = document.getElementById("boostInputWrap");
       if (isBoostOnly && boostCheckbox && !boostCheckbox.checked) {
         boostCheckbox.checked = true;
@@ -2340,14 +2634,6 @@
         if (bInput && parseInt(bInput.value || 0) < Number(siteSettings.minDollar || 10)) {
           bInput.value = Number(siteSettings.minDollar || 10);
         }
-      }
-
-      const boostEnabled = isBoostOnly ? true : Boolean(boostCheckbox && boostCheckbox.checked);
-      let boostDollars = 0;
-      let boostCost = 0;
-      if (boostEnabled) {
-        boostDollars = Math.max(Number(siteSettings.minDollar || 10), parseInt(document.getElementById("boostDollars").value || siteSettings.minDollar || 10));
-        boostCost = boostDollars * Number(siteSettings.dollarRate || 150);
       }
 
       const noteLabelEl = document.getElementById("orderNoteLabel");
@@ -2362,105 +2648,123 @@
         }
       }
 
-      const isFullPayOnly = Boolean(isBoostOnly || isPosterPageCombo);
-      const effectiveDiscountPct = isBoostOnly ? 0 : discountPercent;
-      const discount = isBoostOnly ? 0 : Math.round((pkgPrice * effectiveDiscountPct) / 100);
-      const baseTotal = Math.max(0, (pkgPrice - discount) + boostCost);
+      ensureMainBillSkeleton();
+      const c = computeCurrentOrderNumbers();
+      if (resetCustom) {
+        const advInp = document.getElementById("customAdvanceInput");
+        if (advInp) advInp.value = c.defaultAdvance;
+        const payNowAmt = document.getElementById("payNowExtraAmtInput");
+        if (payNowAmt) payNowAmt.value = c.defaultAdvance;
+      }
+      refreshMainOrderSummaryOnly();
+      syncCouponVisibility();
+      return {
+        pkgName: c.pkgName, pkgPrice: c.pkgPrice, boostEnabled: c.boostEnabled,
+        boostDollars: c.boostDollars, boostCost: c.boostCost,
+        extraChargeCost: c.extraChargeCost, extraChargeReason: c.extraChargeReason,
+        discount: c.discount, grandTotal: c.grandTotal,
+        advanceAmount: c.advanceAmount, dueAmount: c.dueAmount
+      };
+    }
 
-      const prevAmtInp = document.getElementById("prevAdvanceAmountInput");
-      const prevTrxInp = document.getElementById("prevTrxIdInput");
-      const prevTrxVal = (prevTrxInp ? prevTrxInp.value : "").trim();
-      const manualPrevAmt = Math.max(0, Number(prevAmtInp ? prevAmtInp.value : 0));
-      const matchedPrevOrder = findPreviousAdvanceOrder(prevTrxVal);
-      const hasPrev = Boolean(manualPrevAmt > 0 || prevTrxVal.length > 0);
-      const prevPaidAmt = hasPrev ? (manualPrevAmt > 0 ? manualPrevAmt : (matchedPrevOrder ? Number(matchedPrevOrder.paidAmount || 0) : 0)) : 0;
+    function normalizePhoneKey(rawPhone) {
+      return String(rawPhone || "").replace(/[^0-9]/g, "");
+    }
 
-      const videoNetTotal = Math.max(0, pkgPrice - discount);
-      const videoAdvance = isFullPayOnly
-        ? videoNetTotal
-        : Math.ceil((videoNetTotal * Number(siteSettings.advancePercent || 50)) / 100);
-      const requiredWithBoostAdvance = boostCost + videoAdvance;
+    function buildOrUpdateCustomerProfile(orderObj, allOrdersList) {
+      const phoneKey = normalizePhoneKey(orderObj.phone);
+      if (!phoneKey) return null;
+      const profiles = JSON.parse(localStorage.getItem("coreads_customer_profiles") || "{}");
+      const matchingOrders = (allOrdersList || []).filter(o => normalizePhoneKey(o.phone) === phoneKey);
+      const totalOrdersCount = matchingOrders.length || 1;
+      const totalBillSum = matchingOrders.reduce((s, o) => s + Number(o.grandTotal || 0), 0) || Number(orderObj.grandTotal || 0);
+      const totalPaidSum = matchingOrders.reduce((s, o) => s + Number(o.paidAmount || 0), 0) || Number(orderObj.paidAmount || 0);
+      const totalDueSum = matchingOrders.reduce((s, o) => s + Number(o.dueAmount || 0), 0) || Number(orderObj.dueAmount || 0);
+      const deliveredVideosCount = matchingOrders.filter(o => Boolean(o.deliveryLink) || String(o.status || "").includes("Completed")).length;
+      const pendingCount = matchingOrders.filter(o => !o.approved || String(o.status || "").includes("Pending")).length;
 
-      const remainingAfterPrev = Math.max(0, baseTotal - prevPaidAmt);
-      const defaultAdvance = isFullPayOnly
-        ? baseTotal
-        : (boostEnabled
-            ? Math.max(requiredWithBoostAdvance, hasPrev && prevPaidAmt > 0 ? Math.max(boostCost, remainingAfterPrev) : requiredWithBoostAdvance)
-            : (hasPrev && prevPaidAmt > 0 ? remainingAfterPrev : Math.ceil((baseTotal * Number(siteSettings.advancePercent)) / 100)));
+      const profileData = {
+        phone: orderObj.phone,
+        phoneKey,
+        name: orderObj.name,
+        lastOrderId: orderObj.id,
+        lastUpdated: new Date().toLocaleString("bn-BD"),
+        totalOrdersCount,
+        totalBillSum,
+        totalPaidSum,
+        totalDueSum,
+        deliveredVideosCount,
+        pendingCount,
+        orders: matchingOrders
+      };
+      profiles[phoneKey] = profileData;
+      localStorage.setItem("coreads_customer_profiles", JSON.stringify(profiles));
+      localStorage.setItem("coreads_active_profile_phone", orderObj.phone);
+      return profileData;
+    }
 
-      let advanceAmount = isFullPayOnly
-        ? baseTotal
-        : ((customAdvanceValue !== null) ? Math.max(0, customAdvanceValue) : defaultAdvance);
-      if (boostEnabled && customAdvanceValue !== null && advanceAmount < boostCost) {
-        advanceAmount = boostCost;
+    async function renderCustomerProfileByPhone(rawPhone = null) {
+      const cardEl = document.getElementById("customerLiveOrderCard");
+      const phoneInp = document.getElementById("custPhone");
+      const targetPhone = (rawPhone !== null ? rawPhone : (phoneInp?.value || localStorage.getItem("coreads_last_order_phone") || "")).trim();
+      const key = normalizePhoneKey(targetPhone);
+      if (!cardEl || !key || key.length < 6) {
+        if (cardEl) cardEl.style.display = "none";
+        return;
       }
 
-      const combinedPaidAmt = hasPrev ? (prevPaidAmt + advanceAmount) : advanceAmount;
-      const extraChargeCost = Math.max(0, combinedPaidAmt - baseTotal);
-      const extraChargeReason = extraChargeCost > 0 ? "প্যাকেজের বাইরে অতিরিক্ত পেমেন্ট" : "";
-      const grandTotal = baseTotal + extraChargeCost;
-      const dueAmount = Math.max(0, grandTotal - combinedPaidAmt);
-      const currentPct = grandTotal > 0 ? Math.round((advanceAmount / grandTotal) * 100) : 0;
+      const cloud = await fetchCloudData();
+      const pool = mergeOrdersSafely(getLocalOrders(), (cloud && Array.isArray(cloud.orders)) ? cloud.orders : []);
+      const userOrders = pool.filter(o => normalizePhoneKey(o.phone) === key);
+      if (!userOrders.length) {
+        cardEl.style.display = "none";
+        return;
+      }
 
-      const advInpExisting = document.getElementById("customAdvanceInput");
-      const isTypingAdvance = Boolean(advInpExisting && document.activeElement === advInpExisting);
+      const latest = userOrders[0];
+      const profile = buildOrUpdateCustomerProfile(latest, userOrders);
+      const isApproved = Boolean(latest.approved) || !String(latest.status || "").includes("Pending");
 
-      if (!isTypingAdvance) {
-        document.getElementById("billBreakdown").innerHTML = `
-          <div class="bill-row"><span>প্যাকেজ (${pkg.name}):</span><strong>${pkgPrice}৳</strong></div>
-          <div class="bill-row"><span>বুস্টিং সার্ভিস (${boostEnabled ? '$' + boostDollars + ' × ' + siteSettings.dollarRate + '৳' : 'নেওয়া হয়নি'}):</span><strong>${boostCost}৳</strong></div>
-          ${extraChargeCost > 0 ? `<div class="bill-row" style="color:#C2410C;"><span>➕ অতিরিক্ত চার্জ${extraChargeReason ? ' (' + extraChargeReason + ')' : ''}:</span><strong>+${extraChargeCost}৳</strong></div>` : ''}
-          <div class="bill-row"><span>কুপন ডিসকাউন্ট:</span><strong>-${discount}৳</strong></div>
-          <div class="bill-row total"><span>মোট প্যাকেজ বিল:</span><span>${grandTotal}৳</span></div>
+      cardEl.style.display = "block";
+      cardEl.style.borderColor = isApproved ? "#16A34A" : "#F59E0B";
+      cardEl.style.background = isApproved ? "#ECFDF5" : "#FFFBEB";
 
-          <div class="advance-custom-box">
-            <div class="advance-custom-top">
-              <div>
-                <span style="font-weight:800; font-size:0.94rem; display:block;">${isFullPayOnly ? (isPosterPageCombo ? '✅ পোস্টার ডিজাইন ও পেইজ সেটআপের সম্পূর্ণ পেমেন্ট:' : '✅ শুধু বুস্টিংয়ের সম্পূর্ণ পেমেন্ট:') : '✅ অ্যাডভান্স করুন (ইচ্ছামতো টাকা বসান):'}</span>
-                <small id="advPctBadge" style="color:#065F46; font-weight:700;">${isFullPayOnly ? '(১০০% সম্পূর্ণ টাকা একবারে পরিশোধ করতে হবে)' : `(${currentPct}% পেমেন্ট • ইচ্ছামতো টাকা বসাতে পারবেন)`}</small>
-              </div>
-              <div class="advance-custom-input-wrap">
-                <input type="number" id="customAdvanceInput" min="0" max="999999" value="${advanceAmount}" ${isFullPayOnly ? 'readonly' : ''}
-                  oninput="onAdvanceAmtDirectInput(this.value)" title="এখানে অ্যাডভান্স টাকার পরিমাণ লিখুন">
-                <strong style="font-size:1.08rem; color:var(--success);">৳</strong>
-              </div>
-            </div>
-            ${isFullPayOnly ? '' : `
-            <div class="advance-preset-row">
-              <span style="font-size:0.78rem; color:#047857;">দ্রুত সেট করুন:</span>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="adv-mini-btn" onclick="setAdvancePreset('half', ${grandTotal})">💳 অ্যাডভান্স করুন (${defaultAdvance}৳)</button>
-                <button type="button" class="adv-mini-btn" onclick="setAdvancePreset('full', ${grandTotal})">✅ এখন পেমেন্ট করুন (${grandTotal}৳)</button>
-              </div>
-            </div>`}
-          </div>
+      const titleEl = document.getElementById("custLiveStatusTitle");
+      const subEl = document.getElementById("custLiveStatusSub");
+      const actEl = document.getElementById("custLiveInvoiceActions");
 
-          <div id="prevAdvanceInputWrap" style="display:${hasPrev ? 'block' : 'none'}; margin-top:8px; background:#F0FDF4; border:1px dashed #34D399; border-radius:10px; padding:10px;">
-            <div class="form-row-2" style="gap:8px; margin-bottom:0;">
-              <div class="form-group" style="margin-bottom:0;">
-                <label style="font-size:0.8rem; color:#065F46;">আগে পেমেন্ট করেছি (টাকা)</label>
-                <input type="number" id="prevAdvanceAmountInput" min="0" value="${manualPrevAmt > 0 ? manualPrevAmt : ''}" placeholder="যেমন: 500" oninput="calculateTotal(false)">
-              </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label style="font-size:0.8rem; color:#065F46;">আগের Transaction ID</label>
-                <input type="text" id="prevTrxIdInput" value="${prevTrxVal.replace(/"/g, '&quot;')}" placeholder="আগের TrxID লিখুন" oninput="calculateTotal(false)">
-              </div>
-            </div>
-          </div>
+      if (titleEl) {
+        titleEl.style.color = isApproved ? "#166534" : "#92400E";
+        titleEl.innerText = `👤 কাস্টমার প্রোফাইল (${profile.name} • ${profile.phone}) — ${isApproved ? '✅ সর্বশেষ অর্ডার অ্যাপ্রুভড' : '⏳ কাজটি এখন পেন্ডিং (Pending)'}`;
+      }
 
-          <div class="due-highlight">
-            <span>⏳ বাকি থাকবে (ডেলিভারির সময়):</span>
-            <span id="dueAmountDisplay">${dueAmount}৳</span>
-          </div>
+      if (subEl) {
+        subEl.innerHTML =
+          `📦 মোট অর্ডার: <strong>${profile.totalOrdersCount}টি</strong> &nbsp;|&nbsp; ` +
+          `💰 মোট বিল: <strong>${profile.totalBillSum}৳</strong> &nbsp;|&nbsp; ` +
+          `✅ মোট পেমেন্ট: <strong style="color:#16A34A;">${profile.totalPaidSum}৳</strong> &nbsp;|&nbsp; ` +
+          `⏳ বাকি: <strong style="color:#DC2626;">${profile.totalDueSum}৳</strong> &nbsp;|&nbsp; ` +
+          `🎬 ভিডিও পেয়েছেন: <strong>${profile.deliveredVideosCount}টি</strong> &nbsp;|&nbsp; ` +
+          `🕒 পেন্ডিং: <strong>${profile.pendingCount}টি</strong><br>` +
+          `<span style="font-size:0.8rem; color:#475569;">সর্বশেষ অর্ডার: #${latest.id} (${latest.pkgName}) — স্ট্যাটাস: ${latest.status}</span>`;
+      }
+
+      if (actEl) {
+        actEl.style.display = "flex";
+        const videoLinksHtml = userOrders
+          .filter(o => o.deliveryLink)
+          .map((o, idx) => `<a href="${o.deliveryLink}" target="_blank" class="btn btn-primary" style="padding:6px 12px; font-size:0.8rem;">🎬 ভিডিও লিংক #${idx + 1} (${o.id})</a>`)
+          .join("");
+
+        actEl.innerHTML = `
+          ${isApproved
+            ? `<button type="button" class="btn btn-dark" style="padding:6px 12px; font-size:0.82rem;" onclick='showInvoiceById("${latest.id}")'>🧾 ইনভয়েস দেখুন</button>`
+            : `<span class="status-pill-pending">⏳ অ্যাডমিন অ্যাপ্রুভ করলে ইনভয়েস ও ভিডিও ডেলিভারি আপডেট হবে</span>`
+          }
+          <a href="${buildWhatsAppInvoiceUrl(latest)}" target="_blank" class="btn btn-wa" style="padding:6px 12px; font-size:0.82rem;">📲 WhatsApp</a>
+          ${videoLinksHtml}
         `;
       }
-
-      const subBtn = document.getElementById("submitOrderBtn");
-      if (subBtn && !subBtn.disabled) {
-        subBtn.innerText = `✅ অর্ডার কনফার্ম করুন (${grandTotal}৳) ও ইনভয়েস তৈরি করুন`;
-      }
-      syncCouponVisibility();
-      return { pkgName: activePkgLabel, pkgPrice, boostEnabled, boostDollars, boostCost, extraChargeCost, extraChargeReason, discount, grandTotal, advanceAmount, dueAmount };
     }
 
 function getLocalOrders() { return JSON.parse(localStorage.getItem("coreads_orders") || "[]"); }
@@ -2647,6 +2951,9 @@ function getLocalOrders() { return JSON.parse(localStorage.getItem("coreads_orde
 
       localStorage.setItem("coreads_last_order_id", orderData.id);
       localStorage.setItem("coreads_last_order_phone", orderData.phone);
+      const allMergedNow = mergeOrdersSafely([orderData], getLocalOrders());
+      buildOrUpdateCustomerProfile(orderData, allMergedNow);
+      renderCustomerProfileByPhone(orderData.phone);
       const orders = mergeOrdersSafely([orderData], getLocalOrders());
       saveLocalOrders(orders);
       cachedAdminOrders = orders;
@@ -4268,6 +4575,9 @@ function getLocalOrders() { return JSON.parse(localStorage.getItem("coreads_orde
 
       localStorage.setItem("coreads_last_order_id", orderData.id);
       localStorage.setItem("coreads_last_order_phone", orderData.phone);
+      const allMergedNow = mergeOrdersSafely([orderData], getLocalOrders());
+      buildOrUpdateCustomerProfile(orderData, allMergedNow);
+      renderCustomerProfileByPhone(orderData.phone);
       const orders = mergeOrdersSafely([orderData], getLocalOrders());
       saveLocalOrders(orders);
       cachedAdminOrders = orders;
@@ -4819,6 +5129,9 @@ async function submitOrderPopupForm(e) {
 
       localStorage.setItem("coreads_last_order_id", orderData.id);
       localStorage.setItem("coreads_last_order_phone", orderData.phone);
+      const allMergedNow = mergeOrdersSafely([orderData], getLocalOrders());
+      buildOrUpdateCustomerProfile(orderData, allMergedNow);
+      renderCustomerProfileByPhone(orderData.phone);
       const orders = mergeOrdersSafely([orderData], getLocalOrders());
       saveLocalOrders(orders);
       cachedAdminOrders = orders;
@@ -5192,6 +5505,9 @@ async function submitOrderPopupForm(e) {
 
       localStorage.setItem("coreads_last_order_id", orderData.id);
       localStorage.setItem("coreads_last_order_phone", orderData.phone);
+      const allMergedNow = mergeOrdersSafely([orderData], getLocalOrders());
+      buildOrUpdateCustomerProfile(orderData, allMergedNow);
+      renderCustomerProfileByPhone(orderData.phone);
       const orders = mergeOrdersSafely([orderData], getLocalOrders());
       saveLocalOrders(orders);
       cachedAdminOrders = orders;
