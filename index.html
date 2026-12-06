@@ -1050,15 +1050,10 @@
 
           <div class="bill-breakdown" id="billBreakdown"></div>
 
-          <div class="form-row-2">
-            <div class="form-group">
-              <label>পেমেন্ট পদ্ধতি সিলেক্ট করুন *</label>
-              <select id="payMethodSelect" onchange="selectPaymentMethodById(this.value)"></select>
-            </div>
-            <div class="form-group">
-              <label>Transaction ID / প্রেরক নম্বর *</label>
-              <input type="text" id="trxId" required placeholder="TrxID বা শেষ ৪ ডিজিট">
-            </div>
+          <div class="form-group">
+            <label>পেমেন্ট পদ্ধতি সিলেক্ট করুন *</label>
+            <select id="payMethodSelect" onchange="selectPaymentMethodById(this.value)"></select>
+            <input type="hidden" id="trxId" value="">
           </div>
 
 
@@ -2487,9 +2482,12 @@ function toggleBoostInput() {
         rowsEl.innerHTML = `
           <div class="bill-row"><span>প্যাকেজ (${c.pkg.name}):</span><strong>${c.pkgPrice}৳</strong></div>
           <div class="bill-row"><span>বুস্টিং সার্ভিস (${c.boostEnabled ? '$' + c.boostDollars + ' × ' + siteSettings.dollarRate + '৳' : 'নেওয়া হয়নি'}):</span><strong>${c.boostCost}৳</strong></div>
-          ${c.extraChargeCost > 0 ? `<div class="bill-row" style="color:#C2410C;"><span>➕ অতিরিক্ত চার্জ (${c.extraChargeReason}):</span><strong>+${c.extraChargeCost}৳</strong></div>` : ''}
           <div class="bill-row"><span>কুপন ডিসকাউন্ট:</span><strong>-${c.discount}৳</strong></div>
-          <div class="bill-row total"><span>মোট প্যাকেজ বিল:</span><span>${c.grandTotal}৳</span></div>
+          <div id="mainExtraChargeRow" style="display:${c.extraChargeCost > 0 ? 'flex' : 'none'}; justify-content:space-between; align-items:center; gap:8px; margin:7px 0; padding:7px 10px; border-radius:9px; background:#FFF7ED; border:1.5px solid #FDBA74; color:#C2410C; font-size:0.86rem; font-weight:800;">
+            <span>➕ অতিরিক্ত চার্জ যুক্ত হয়েছে</span>
+            <strong id="mainExtraChargeAmt">+${c.extraChargeCost}৳</strong>
+          </div>
+          <div class="bill-row total"><span>মোট প্যাকেজ বিল:</span><span id="mainGrandTotalVal">${c.grandTotal}৳</span></div>
         `;
       }
 
@@ -2911,7 +2909,12 @@ function getLocalOrders() { return JSON.parse(localStorage.getItem("coreads_orde
         methodNumber: payObj.number,
         methodLogo: payObj.logo,
         methodColor: payObj.themeColor || "#0B1D36",
-        trxId: document.getElementById("trxId").value.trim(),
+        trxId: (
+          document.getElementById("payNowTrxInput")?.value ||
+          document.getElementById("trxId")?.value ||
+          document.getElementById("prevTrxIdInput")?.value ||
+          ""
+        ).trim(),
         prevTrxId: hasPrevAdvance ? prevTrxId : "",
         prevPaidAmount: hasPrevAdvance ? prevPaidBase : 0,
         currentInstallmentPaid: currentInstallmentPaid,
