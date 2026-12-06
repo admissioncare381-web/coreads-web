@@ -62,6 +62,17 @@
       70% { opacity: 1; transform: translateY(-3px) scale(1.01); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
+    @keyframes boostPagePopIn {
+      0% { opacity: 0; transform: translateY(44px) scale(0.84) rotateX(8deg); }
+      62% { opacity: 1; transform: translateY(-6px) scale(1.025) rotateX(0deg); }
+      82% { transform: translateY(2px) scale(0.992); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .boost-popup-page {
+      animation: boostPagePopIn 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+      border: 2px solid var(--orange);
+      background: linear-gradient(180deg, #FFFDFB 0%, #FFFFFF 32%);
+    }
     @keyframes floatPulse {
       0%, 100% { transform: translateY(0) scale(1); }
       50% { transform: translateY(-3px) scale(1.03); }
@@ -1020,6 +1031,9 @@
               <span style="font-size:0.8rem; font-weight:700; color:var(--orange);" id="rateBadge">প্রতি ডলার = ১৫০৳</span>
             </div>
             <div id="boostInputWrap" style="display:none; margin-top:9px;">
+              <div id="boostDetailNotice" style="background:#FFF; border:1px dashed var(--orange); border-radius:8px; padding:6px 10px; margin-bottom:8px; font-size:0.82rem; font-weight:700; color:#9A3412;">
+                🚀 বুস্টিং ডিটেইলস: সর্বনিম্ন $<span id="boostDetailMinD">10</span> থেকে শুরু • প্রতি ১ ডলার = <span id="boostDetailRate">150</span>৳
+              </div>
               <label style="font-size:0.85rem;">কত ডলার বুস্ট করতে চান?</label>
               <input type="number" id="boostDollars" min="10" value="10" oninput="calculateTotal(true)">
               <div class="boost-quick-btns" id="boostQuickBtns"></div>
@@ -1047,45 +1061,7 @@
             </div>
           </div>
 
-          <div id="extraChargeBox" style="background:#FFF7ED; border:1.5px solid #FDBA74; border-radius:12px; padding:11px 13px; margin-bottom:13px;">
-            <label style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px; font-size:0.88rem; color:#9A3412; font-weight:800;">
-              <input type="checkbox" id="hasExtraChargeCheck" onchange="toggleExtraChargeInput()" style="width:18px; height:18px;">
-              <span>➕ অতিরিক্ত চার্জ যোগ করুন (প্যাকেজের বাইরে অতিরিক্ত সেকেন্ড বা কাস্টম কাজের চার্জ)</span>
-            </label>
-            <div id="extraChargeInputWrap" style="display:none; margin-top:9px;">
-              <div class="form-row-2" style="gap:10px; margin-bottom:0;">
-                <div class="form-group" style="margin-bottom:0;">
-                  <label for="extraChargeAmountInput" style="font-size:0.82rem; color:#9A3412;">অতিরিক্ত চার্জ (টাকা) *</label>
-                  <input type="number" id="extraChargeAmountInput" min="0" placeholder="যেমন: 300" oninput="calculateTotal(false)">
-                </div>
-                <div class="form-group" style="margin-bottom:0;">
-                  <label for="extraChargeReasonInput" style="font-size:0.82rem; color:#9A3412;">অতিরিক্ত চার্জের বিবরণ (ঐচ্ছিক)</label>
-                  <input type="text" id="extraChargeReasonInput" placeholder="যেমন: অতিরিক্ত ১৫ সেকেন্ড / ভয়েসওভার" oninput="calculateTotal(false)">
-                </div>
-              </div>
-              <div id="extraChargeInfoText" style="margin-top:6px; font-size:0.82rem; font-weight:700; color:#C2410C;"></div>
-            </div>
-          </div>
 
-          <div id="prevAdvanceTrxBox" style="background:#F0FDF4; border:1.5px solid #86EFAC; border-radius:12px; padding:11px 13px; margin-bottom:13px;">
-            <label style="margin:0; cursor:pointer; display:flex; align-items:center; gap:8px; font-size:0.88rem; color:#065F46; font-weight:800;">
-              <input type="checkbox" id="hasPrevAdvanceCheck" onchange="togglePrevAdvanceInput()" style="width:18px; height:18px;">
-              <span>🔁 আগে ৫০% অ্যাডভান্স করে থাকলে নিচে আগের টাকা ও Transaction ID বসান (স্বয়ংক্রিয় অ্যাডজাস্ট হবে)</span>
-            </label>
-            <div id="prevAdvanceInputWrap" style="display:none; margin-top:9px;">
-              <div class="form-row-2" style="gap:10px; margin-bottom:0;">
-                <div class="form-group" style="margin-bottom:0;">
-                  <label for="prevAdvanceAmountInput" style="font-size:0.82rem; color:#065F46;">আগে অ্যাডভান্স করেছি (টাকা)</label>
-                  <input type="number" id="prevAdvanceAmountInput" min="0" placeholder="যেমন: 500" oninput="calculateTotal(false)">
-                </div>
-                <div class="form-group" style="margin-bottom:0;">
-                  <label for="prevTrxIdInput" style="font-size:0.82rem; color:#065F46;">আগের Transaction ID</label>
-                  <input type="text" id="prevTrxIdInput" placeholder="আগের TrxID লিখুন" oninput="calculateTotal(false)">
-                </div>
-              </div>
-              <div id="prevTrxMatchInfo" style="margin-top:6px; font-size:0.82rem; font-weight:700; color:#047857;"></div>
-            </div>
-          </div>
 
           <div class="form-group">
             <label id="orderNoteLabel">প্রোডাক্টের বিবরণ ও রেফারেন্স লিখুন</label>
@@ -1945,6 +1921,10 @@
       const rate = Number(siteSettings.dollarRate || 150);
       const minD = Number(siteSettings.minDollar || 10);
       document.getElementById("rateBadge").innerText = `প্রতি ডলার = ${rate}৳`;
+      const bdMin = document.getElementById("boostDetailMinD");
+      if (bdMin) bdMin.innerText = minD;
+      const bdRate = document.getElementById("boostDetailRate");
+      if (bdRate) bdRate.innerText = rate;
       document.getElementById("boostDollars").min = minD;
 
       document.getElementById("boostQuickBtns").innerHTML = [minD, minD * 2, minD * 3, minD * 5].map(d =>
@@ -1955,7 +1935,7 @@
       grid.innerHTML = siteSettings.packages.map((p, idx) => {
         const isComboCard = (p.id === "poster_page_combo");
         const orderAction = isComboCard ? `openPosterPagePopup(${idx}, false)` : `selectPackage(${idx}, false)`;
-        const boostAction = isComboCard ? `openPosterPagePopup(${idx}, true)` : `selectPackage(${idx}, true)`;
+        const boostAction = `openBoostingPopupPage(${idx})`;
         const cardClickAttr = isComboCard ? `onclick="openPosterPagePopup(${idx}, false)" style="cursor:pointer;"` : ``;
         return `
         <div class="pkg-card ${p.popular ? 'popular' : ''}" ${cardClickAttr}>
@@ -1967,11 +1947,9 @@
             <ul class="pkg-features">
               ${(p.features || []).map(f => `<li>${f}</li>`).join("")}
             </ul>
-            <div class="pkg-boost-pill">
-              ${isComboCard ? `✨ ক্লিক করে পোস্টার বা পেইজ সেটআপ বেছে নিন` : `🚀 বুস্টিং: $${minD} থেকে • ${rate}৳/ডলার`}
-            </div>
+            ${isComboCard ? `<div class="pkg-boost-pill">✨ ক্লিক করে পোস্টার বা পেইজ সেটআপ বেছে নিন</div>` : ``}
           </div>
-<div class="pkg-btn-row" onclick="event.stopPropagation();">${(p.id === "boost_only" || p.isBoostOnly) ? `<button class="btn btn-primary" style="grid-column:1 / -1;" onclick="selectPackage(${idx}, true)">🚀 শুধু বুস্টিং অর্ডার করুন</button>` : `<button class="btn btn-primary" onclick="${orderAction}">${isComboCard ? 'ভেতরে দেখুন ও বাছুন' : 'অর্ডার করুন'}</button><button class="btn btn-boost-card" onclick="${boostAction}">🚀 বুস্টসহ</button>`}</div>
+<div class="pkg-btn-row" onclick="event.stopPropagation();">${(p.id === "boost_only" || p.isBoostOnly) ? `<button class="btn btn-primary" style="grid-column:1 / -1;" onclick="selectPackage(${idx}, true)">🚀 শুধু বুস্টিং অর্ডার করুন</button>` : `<button class="btn btn-primary" onclick="${orderAction}">${isComboCard ? 'ভেতরে দেখুন ও বাছুন' : 'অর্ডার করুন'}</button><button class="btn btn-boost-card" onclick="${boostAction}">🚀 বুস্টিং সহ</button>`}</div>
         </div>
       `}).join("");
 
@@ -2160,9 +2138,12 @@
     function selectPackage(idx, withBoost) {
       document.getElementById("pkgSelect").value = idx;
       const boostCheckbox = document.getElementById("enableBoost");
-      boostCheckbox.checked = withBoost;
-      toggleBoostInput();
-      navigateToPage(null, "order");
+      boostCheckbox.checked = Boolean(withBoost);
+      if (boostCheckbox.checked && parseInt(document.getElementById("boostDollars").value || 0) < siteSettings.minDollar) {
+        document.getElementById("boostDollars").value = siteSettings.minDollar;
+      }
+      calculateTotal(true);
+      openOrderPopupPage(idx);
     }
 
     function toggleBoostInput() {
@@ -2238,24 +2219,9 @@
       if (val === "") {
         customAdvanceValue = 0;
       } else {
-        let num = Math.max(0, Math.floor(Number(val) || 0));
-        if (num > grandTotal) num = grandTotal;
-        customAdvanceValue = num;
+        customAdvanceValue = Math.max(0, Math.floor(Number(val) || 0));
       }
-      const hasPrevChk2 = Boolean(document.getElementById("hasPrevAdvanceCheck")?.checked);
-      const prevTrxVal2 = (document.getElementById("prevTrxIdInput")?.value || "").trim();
-      const manualPrevAmt2 = Math.max(0, Number(document.getElementById("prevAdvanceAmountInput")?.value || 0));
-      const matchedPrev2 = hasPrevChk2 ? findPreviousAdvanceOrder(prevTrxVal2) : null;
-      const prevPaid2 = hasPrevChk2 ? (manualPrevAmt2 > 0 ? manualPrevAmt2 : (matchedPrev2 ? Number(matchedPrev2.paidAmount || 0) : 0)) : 0;
-      const dueAmount = Math.max(0, grandTotal - (customAdvanceValue + prevPaid2));
-      const dueEl = document.getElementById("dueAmountDisplay");
-      if (dueEl) dueEl.innerText = `${dueAmount}৳`;
-      const pctBadge = document.getElementById("advPctBadge");
-      if (pctBadge && grandTotal > 0) {
-        const pct = Math.round((customAdvanceValue / grandTotal) * 100);
-        pctBadge.innerText = `(${pct}% পেমেন্ট)`;
-      }
-      syncCouponVisibility();
+      calculateTotal(false);
     }
 
     function setAdvancePreset(mode, grandTotal) {
@@ -2264,20 +2230,15 @@
     }
 
 
-    function toggleExtraChargeInput() {
-      const chk = document.getElementById("hasExtraChargeCheck");
-      const wrap = document.getElementById("extraChargeInputWrap");
-      if (!chk || !wrap) return;
-      wrap.style.display = chk.checked ? "block" : "none";
-      if (!chk.checked) {
-        const amtInp = document.getElementById("extraChargeAmountInput");
-        if (amtInp) amtInp.value = "";
-        const rsnInp = document.getElementById("extraChargeReasonInput");
-        if (rsnInp) rsnInp.value = "";
-        const info = document.getElementById("extraChargeInfoText");
-        if (info) info.innerText = "";
+    function syncExtraAndPrevAutoState() {
+      const prevAmt = Number(document.getElementById("prevAdvanceAmountInput")?.value || 0);
+      const prevTrx = (document.getElementById("prevTrxIdInput")?.value || "").trim();
+      const prevChk = document.getElementById("hasPrevAdvanceCheck");
+      if (prevChk && (prevAmt > 0 || prevTrx.length > 0)) {
+        prevChk.checked = true;
+        const w2 = document.getElementById("prevAdvanceInputWrap");
+        if (w2) w2.style.display = "block";
       }
-      calculateTotal(false);
     }
 
     function togglePrevAdvanceInput() {
@@ -2304,6 +2265,7 @@
     }
 
     function calculateTotal(resetCustom = false) {
+      syncExtraAndPrevAutoState();
       if (resetCustom) customAdvanceValue = null;
       const pkgIdx = parseInt(document.getElementById("pkgSelect").value || 0);
       const pkg = siteSettings.packages[pkgIdx] || siteSettings.packages[0];
@@ -2358,23 +2320,10 @@
         }
       }
 
-      const hasExtraChk = Boolean(document.getElementById("hasExtraChargeCheck")?.checked);
-      const extraChargeCost = hasExtraChk ? Math.max(0, Math.floor(Number(document.getElementById("extraChargeAmountInput")?.value || 0))) : 0;
-      const extraChargeReason = hasExtraChk ? (document.getElementById("extraChargeReasonInput")?.value || "").trim() : "";
-
-      const extraInfoEl = document.getElementById("extraChargeInfoText");
-      if (extraInfoEl && hasExtraChk) {
-        if (extraChargeCost > 0) {
-          extraInfoEl.innerText = `✔ অতিরিক্ত চার্জ ${extraChargeCost}৳${extraChargeReason ? ' (' + extraChargeReason + ')' : ''} মোট বিলের সাথে যোগ হয়েছে।`;
-        } else {
-          extraInfoEl.innerText = "প্যাকেজের বাইরে অতিরিক্ত সেকেন্ড বা কাজের চার্জ (টাকা) লিখলে মোট বিলের সাথে স্বয়ংক্রিয়ভাবে যোগ হবে।";
-        }
-      }
-
       const isFullPayOnly = Boolean(isBoostOnly || isPosterPageCombo);
       const effectiveDiscountPct = isBoostOnly ? 0 : discountPercent;
       const discount = isBoostOnly ? 0 : Math.round((pkgPrice * effectiveDiscountPct) / 100);
-      const grandTotal = Math.max(0, (pkgPrice - discount) + boostCost + extraChargeCost);
+      const baseTotal = Math.max(0, (pkgPrice - discount) + boostCost);
 
       const hasPrevChk = Boolean(document.getElementById("hasPrevAdvanceCheck")?.checked);
       const prevTrxVal = (document.getElementById("prevTrxIdInput")?.value || "").trim();
@@ -2382,17 +2331,30 @@
       const matchedPrevOrder = hasPrevChk ? findPreviousAdvanceOrder(prevTrxVal) : null;
       const prevPaidAmt = hasPrevChk ? (manualPrevAmt > 0 ? manualPrevAmt : (matchedPrevOrder ? Number(matchedPrevOrder.paidAmount || 0) : 0)) : 0;
 
-      // For Boost Only and Poster & Page Setup, 100% full payment is required upfront;
-      // When paying 2nd installment after previous advance, default to remaining balance (including any extra charge)
-      const remainingAfterPrev = Math.max(0, grandTotal - prevPaidAmt);
-      const defaultAdvance = isFullPayOnly
-        ? grandTotal
-        : (hasPrevChk && prevPaidAmt > 0 ? remainingAfterPrev : Math.ceil((grandTotal * Number(siteSettings.advancePercent)) / 100));
+      const videoNetTotal = Math.max(0, pkgPrice - discount);
+      const videoAdvance = isFullPayOnly
+        ? videoNetTotal
+        : Math.ceil((videoNetTotal * Number(siteSettings.advancePercent || 50)) / 100);
+      const requiredWithBoostAdvance = boostCost + videoAdvance;
 
-      const advanceAmount = isFullPayOnly
-        ? grandTotal
-        : ((customAdvanceValue !== null) ? Math.min(grandTotal, Math.max(0, customAdvanceValue)) : defaultAdvance);
+      const remainingAfterPrev = Math.max(0, baseTotal - prevPaidAmt);
+      const defaultAdvance = isFullPayOnly
+        ? baseTotal
+        : (boostEnabled
+            ? Math.max(requiredWithBoostAdvance, hasPrevChk && prevPaidAmt > 0 ? Math.max(boostCost, remainingAfterPrev) : requiredWithBoostAdvance)
+            : (hasPrevChk && prevPaidAmt > 0 ? remainingAfterPrev : Math.ceil((baseTotal * Number(siteSettings.advancePercent)) / 100)));
+
+      let advanceAmount = isFullPayOnly
+        ? baseTotal
+        : ((customAdvanceValue !== null) ? Math.max(0, customAdvanceValue) : defaultAdvance);
+      if (boostEnabled && customAdvanceValue !== null && advanceAmount < boostCost) {
+        advanceAmount = boostCost;
+      }
+
       const combinedPaidAmt = hasPrevChk ? (prevPaidAmt + advanceAmount) : advanceAmount;
+      const extraChargeCost = Math.max(0, combinedPaidAmt - baseTotal);
+      const extraChargeReason = extraChargeCost > 0 ? "প্যাকেজের বাইরে অতিরিক্ত পেমেন্ট" : "";
+      const grandTotal = baseTotal + extraChargeCost;
       const dueAmount = Math.max(0, grandTotal - combinedPaidAmt);
       const currentPct = grandTotal > 0 ? Math.round((advanceAmount / grandTotal) * 100) : 0;
 
@@ -2424,11 +2386,11 @@
         <div class="advance-custom-box">
           <div class="advance-custom-top">
             <div>
-              <span style="font-weight:800; font-size:0.94rem; display:block;">${isFullPayOnly ? fullPayLabel : '✅ আপনার অ্যাডভান্স পেমেন্ট লিখুন:'}</span>
-              <small id="advPctBadge" style="color:#065F46; font-weight:700;">${isFullPayOnly ? fullPaySub : `(${currentPct}% পেমেন্ট • ইচ্ছামতো টাকা বসাতে পারবেন)`}</small>
+              <span style="font-weight:800; font-size:0.94rem; display:block;">${isFullPayOnly ? fullPayLabel : (boostEnabled ? `✅ মোট পেমেন্ট লিখুন (বুস্টিং ${boostCost}৳ ১০০% ফুল + ভিডিও অ্যাডভান্স):` : '✅ আপনার অ্যাডভান্স পেমেন্ট লিখুন:')}</span>
+              <small id="advPctBadge" style="color:#065F46; font-weight:700;">${isFullPayOnly ? fullPaySub : (boostEnabled ? `(বুস্টিংয়ের ${boostCost}৳ সম্পূর্ণ পরিশোধ বাধ্যতামূলক • ভিডিওতে ${siteSettings.advancePercent}% অ্যাডভান্স)` : `(${currentPct}% পেমেন্ট • ইচ্ছামতো টাকা বসাতে পারবেন)`)}</small>
             </div>
             <div class="advance-custom-input-wrap">
-              <input type="number" id="customAdvanceInput" min="1" max="${grandTotal}" value="${advanceAmount}" ${isFullPayOnly ? 'readonly' : ''}
+              <input type="number" id="customAdvanceInput" min="1" max="999999" value="${advanceAmount}" ${isFullPayOnly ? 'readonly' : ''}
                 oninput="onCustomAdvanceInput(this.value, ${grandTotal})" title="এখানে আপনার অ্যাডভান্স টাকার পরিমাণ লিখুন">
               <strong style="font-size:1.08rem; color:var(--success);">৳</strong>
             </div>
@@ -2437,8 +2399,8 @@
           <div class="advance-preset-row">
             <span style="font-size:0.78rem; color:#047857;">দ্রুত সেট করুন:</span>
             <div style="display:flex; gap:6px;">
-              <button type="button" class="adv-mini-btn" onclick="setAdvancePreset('half', ${grandTotal})">${siteSettings.advancePercent}% (${defaultAdvance}৳)</button>
-              <button type="button" class="adv-mini-btn" onclick="setAdvancePreset('full', ${grandTotal})">ফুল পেমেন্ট (${grandTotal}৳)</button>
+              <button type="button" class="adv-mini-btn" onclick="setAdvancePreset('half', ${grandTotal})">💳 অ্যাডভান্স করেছি (${defaultAdvance}৳)</button>
+              <button type="button" class="adv-mini-btn" onclick="setAdvancePreset('full', ${grandTotal})">✅ এখন পেমেন্ট করুন (${grandTotal}৳)</button>
             </div>
           </div>`}
         </div>
@@ -2481,8 +2443,12 @@
         `🚀 *বুস্টিং:* ${o.boostText}\n` +
         (Number(o.extraChargeCost || 0) > 0 ? `➕ *অতিরিক্ত চার্জ:* +${o.extraChargeCost}৳${o.extraChargeReason ? ' (' + o.extraChargeReason + ')' : ''}\n` : ``) +
         `🎁 *ডিসকাউন্ট:* -${o.discount}৳\n` +
-        `💰 *মোট বিল:* ${o.grandTotal}৳\n` +
-        `✅ *পেইড (অ্যাডভান্স):* ${o.paidAmount}৳\n` +
+        `💰 *সর্বমোট বিল:* ${o.grandTotal}৳\n` +
+        ((Number(o.prevPaidAmount || 0) > 0 || o.isSecondInstallment || o.prevTrxId)
+          ? `1️⃣ *আগে অ্যাডভান্স করেছেন:* ${Number(o.prevPaidAmount || 0)}৳ (TrxID: ${o.prevTrxId || 'N/A'})\n` +
+            `2️⃣ *এখন পেমেন্ট করেছেন:* ${Number(o.currentInstallmentPaid ?? o.paidAmount)}৳ (TrxID: ${o.trxId})\n` +
+            `✅ *সর্বমোট পরিশোধিত (মোট পেইড):* ${o.paidAmount}৳\n`
+          : `✅ *এখন পেমেন্ট করেছেন:* ${o.paidAmount}৳ (TrxID: ${o.trxId})\n`) +
         `⏳ *বাকি টাকা (Due):* ${o.dueAmount}৳\n` +
         `━━━━━━━━━━━━━━━━━━━━\n` +
         `💳 *পেমেন্ট পদ্ধতি:* ${o.methodName}\n` +
@@ -2543,6 +2509,7 @@
 
     async function submitOrder(e) {
       e.preventDefault();
+      syncExtraAndPrevAutoState();
       const boostEnabled = document.getElementById("enableBoost").checked;
       const enteredDollars = parseInt(document.getElementById("boostDollars").value || 0);
       if (boostEnabled && enteredDollars < siteSettings.minDollar) {
@@ -2552,6 +2519,10 @@
 
       const calc = calculateTotal(false);
       const inputAdv = parseInt(document.getElementById("customAdvanceInput")?.value || 0);
+      if (boostEnabled && inputAdv < calc.boostCost) {
+        alert(`বুস্টিংয়ের টাকা পুরোপুরি পরিশোধ করতে হবে! বুস্টিংয়ের জন্য সম্পূর্ণ ${calc.boostCost}৳ (এবং ভিডিওর অ্যাডভান্স) বসাতে হবে।`);
+        return;
+      }
       if (inputAdv <= 0) {
         alert("অনুগ্রহ করে অ্যাডভান্স পেমেন্টের পরিমাণ বসান।");
         return;
@@ -2562,10 +2533,17 @@
       const prevMatched = hasPrevAdvance ? findPreviousAdvanceOrder(prevTrxId) : null;
       const prevPaidBase = hasPrevAdvance ? (manualPrevPaid > 0 ? manualPrevPaid : (prevMatched ? Number(prevMatched.paidAmount || 0) : 0)) : 0;
 
-      const currentInstallmentPaid = Math.min(calc.grandTotal, inputAdv);
-      const totalCombinedPaid = hasPrevAdvance ? Math.min(calc.grandTotal, prevPaidBase + currentInstallmentPaid) : currentInstallmentPaid;
+      const baseTotal = Math.max(0, (calc.pkgPrice - calc.discount) + calc.boostCost);
+      const currentInstallmentPaid = Math.max(0, inputAdv);
+      const totalCombinedPaid = hasPrevAdvance ? (prevPaidBase + currentInstallmentPaid) : currentInstallmentPaid;
+      const extraChargeCost = Math.max(0, totalCombinedPaid - baseTotal);
+      const extraChargeReason = extraChargeCost > 0 ? "প্যাকেজের বাইরে অতিরিক্ত পেমেন্ট" : "";
+      const finalGrandTotal = baseTotal + extraChargeCost;
       const finalPaid = totalCombinedPaid;
-      const finalDue = Math.max(0, calc.grandTotal - finalPaid);
+      const finalDue = Math.max(0, finalGrandTotal - finalPaid);
+      calc.extraChargeCost = extraChargeCost;
+      calc.extraChargeReason = extraChargeReason;
+      calc.grandTotal = finalGrandTotal;
 
       const btn = document.getElementById("submitOrderBtn");
       btn.disabled = true;
@@ -2730,16 +2708,27 @@
             ${o.note ? `<p><strong>বিবরণ:</strong> ${o.note}</p>` : ''}
           </div>
 
+          ${(Number(o.extraChargeCost || 0) > 0 || Number(o.prevPaidAmount || 0) > 0 || o.isSecondInstallment || o.prevTrxId) ? `
+          <div style="margin-bottom:14px; background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:10px; padding:10px 12px; font-size:0.88rem; color:#78350F;">
+            <strong style="display:block; color:#92400E; margin-bottom:4px;">📌 পেমেন্ট ও চার্জ অ্যাডজাস্টমেন্ট বিবরণ:</strong>
+            ${Number(o.extraChargeCost || 0) > 0 ? `<div>• <strong>অতিরিক্ত চার্জ যুক্ত হয়েছে:</strong> +${Number(o.extraChargeCost)}৳ ${o.extraChargeReason ? '(' + o.extraChargeReason + ')' : '(প্যাকেজের বাইরে অতিরিক্ত চার্জ)'}</div>` : ''}
+            ${(Number(o.prevPaidAmount || 0) > 0 || o.isSecondInstallment || o.prevTrxId) ? `
+              <div>• <strong>আগে অ্যাডভান্স করেছেন:</strong> ${Number(o.prevPaidAmount || 0)}৳ (আগের TrxID: <strong>${o.prevTrxId || 'N/A'}</strong>)</div>
+              <div>• <strong>এখন পেমেন্ট করেছেন:</strong> ${Number(o.currentInstallmentPaid ?? o.paidAmount)}৳ (বর্তমান TrxID: <strong>${o.trxId || 'N/A'}</strong>)</div>
+              <div>• <strong>মোট পরিশোধিত (আগের + বর্তমান):</strong> ${Number(o.prevPaidAmount || 0)}৳ + ${Number(o.currentInstallmentPaid ?? o.paidAmount)}৳ = <strong>${o.paidAmount}৳</strong></div>
+            ` : ''}
+          </div>` : ''}
+
           <table>
             <thead>
               <tr>
-                <th style="background:${themeColor};">সার্ভিস বিবরণ</th>
+                <th style="background:${themeColor};">সার্ভিস ও পেমেন্ট বিবরণ</th>
                 <th style="background:${themeColor}; text-align:right;">পরিমাণ</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>ভিডিও প্যাকেজ: ${o.pkgName}</td>
+                <td>প্যাকেজ মূল্য: ${o.pkgName}</td>
                 <td style="text-align:right;">${o.pkgPrice}৳</td>
               </tr>
               <tr>
@@ -2748,32 +2737,33 @@
               </tr>
               ${Number(o.extraChargeCost || 0) > 0 ? `
               <tr style="background:#FFF7ED; color:#C2410C;">
-                <td>➕ অতিরিক্ত চার্জ${o.extraChargeReason ? ' (' + o.extraChargeReason + ')' : ''}</td>
-                <td style="text-align:right;"><strong>+${o.extraChargeCost}৳</strong></td>
+                <td><strong>➕ অতিরিক্ত চার্জ</strong>${o.extraChargeReason ? ' (' + o.extraChargeReason + ')' : ''}</td>
+                <td style="text-align:right;"><strong>+${Number(o.extraChargeCost)}৳</strong></td>
               </tr>` : ''}
+              ${Number(o.discount || 0) > 0 ? `
               <tr>
                 <td>কুপন ডিসকাউন্ট</td>
                 <td style="text-align:right;">-${o.discount}৳</td>
-              </tr>
-              <tr>
-                <td><strong>মোট প্যাকেজ মূল্য</strong></td>
+              </tr>` : ''}
+              <tr style="background:#F1F5F9;">
+                <td><strong>সর্বমোট বিল (Total Bill)</strong></td>
                 <td style="text-align:right;"><strong>${o.grandTotal}৳</strong></td>
               </tr>
-              ${(o.isSecondInstallment || o.prevTrxId) ? `
+              ${(Number(o.prevPaidAmount || 0) > 0 || o.isSecondInstallment || o.prevTrxId) ? `
               <tr style="background:#F0FDF4; color:#065F46;">
-                <td>পূর্বের পেমেন্ট (আগের TrxID: <strong>${o.prevTrxId || 'N/A'}</strong>)</td>
-                <td style="text-align:right;"><strong>${o.prevPaidAmount || 0}৳</strong></td>
+                <td>১ম পেমেন্ট / আগে অ্যাডভান্স করেছেন (TrxID: <strong>${o.prevTrxId || 'N/A'}</strong>)</td>
+                <td style="text-align:right;"><strong>${Number(o.prevPaidAmount || 0)}৳</strong></td>
               </tr>
               <tr style="background:#F0FDF4; color:#065F46;">
-                <td>বর্তমান কিস্তি / অ্যাডভান্স (TrxID: <strong>${o.trxId}</strong>)</td>
-                <td style="text-align:right;"><strong>${o.currentInstallmentPaid || o.paidAmount}৳</strong></td>
+                <td>২য় পেমেন্ট / এখন পরিশোধ করেছেন (TrxID: <strong>${o.trxId || 'N/A'}</strong>)</td>
+                <td style="text-align:right;"><strong>${Number(o.currentInstallmentPaid ?? o.paidAmount)}৳</strong></td>
               </tr>` : ''}
               <tr style="background:#ECFDF5; color:#16A34A;">
-                <td><strong>${(o.isSecondInstallment || o.prevTrxId) ? 'মোট অ্যাডজাস্টকৃত পেমেন্ট (FINAL PAID)' : 'অ্যাডভান্স পেমেন্ট (' + paidPct + '%)'}</strong></td>
+                <td><strong>${(Number(o.prevPaidAmount || 0) > 0 || o.isSecondInstallment || o.prevTrxId) ? '✅ সর্বমোট পরিশোধিত (আগের + বর্তমান = TOTAL PAID)' : '✅ এখন পরিশোধ করেছেন (' + paidPct + '% PAID)'}</strong></td>
                 <td style="text-align:right;"><strong>${o.paidAmount}৳</strong></td>
               </tr>
               <tr style="background:#FEF2F2; color:#DC2626;">
-                <td><strong>বাকি টাকা (Due)</strong></td>
+                <td><strong>⏳ বাকি টাকা (Due)</strong></td>
                 <td style="text-align:right;"><strong>${o.dueAmount}৳</strong></td>
               </tr>
             </tbody>
@@ -3595,7 +3585,8 @@
       if (content) {
         content.style.animation = "none";
         void content.offsetWidth;
-        content.style.animation = "modalPopIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards";
+        const animName = (id === "boostingPopupModal" || id === "orderPopupModal") ? "boostPagePopIn" : "modalPopIn";
+        content.style.animation = `${animName} 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) forwards`;
       }
       document.body.style.overflow = "hidden";
     }
@@ -3713,7 +3704,11 @@
         card.style.background = "linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 100%)";
         titleEl.style.color = "#166534";
         titleEl.innerText = `🎉 অভিনন্দন! আপনার অর্ডার (${orderObj.id}) অ্যাপ্রুভ হয়েছে — অফিশিয়াল ইনভয়েস তৈরি!`;
-        subEl.innerText = `কাস্টমার: ${orderObj.name} | মোট বিল: ${orderObj.grandTotal}৳ | অ্যাডভান্স: ${orderObj.paidAmount}৳ | বাকি: ${orderObj.dueAmount}৳`;
+        const extraTxt = Number(orderObj.extraChargeCost || 0) > 0 ? ` | অতিরিক্ত চার্জ: +${orderObj.extraChargeCost}৳` : ``;
+        const prevTxt = (Number(orderObj.prevPaidAmount || 0) > 0 || orderObj.isSecondInstallment)
+          ? ` | আগে পেইড: ${orderObj.prevPaidAmount || 0}৳ + এখন: ${orderObj.currentInstallmentPaid ?? orderObj.paidAmount}৳ = মোট পেইড: ${orderObj.paidAmount}৳`
+          : ` | পেইড: ${orderObj.paidAmount}৳`;
+        subEl.innerText = `কাস্টমার: ${orderObj.name} | মোট বিল: ${orderObj.grandTotal}৳${extraTxt}${prevTxt} | বাকি: ${orderObj.dueAmount}৳`;
         actEl.style.display = "flex";
         actEl.innerHTML = `
           <button type="button" class="btn btn-primary" style="padding:8px 14px; font-size:0.86rem;" onclick="openLatestApprovedInvoice()">📄 অফিশিয়াল ইনভয়েস বক্স দেখুন / ডাউনলোড করুন</button>
@@ -4004,5 +3999,1187 @@
       }
     }
   </script>
-</body>
-</html>
+
+  <!-- Separate Pop-Up Boosting Page Modal (100% Full Boosting Payment Required) -->
+  <div id="boostingPopupModal" class="modal" onclick="handleBackdropClose(event, 'boostingPopupModal')">
+    <div class="modal-content boost-popup-page" style="max-width:700px;">
+      <button class="close-modal" onclick="closeModal('boostingPopupModal')">&times;</button>
+      <div style="text-align:center; margin-bottom:14px; padding-right:28px;">
+        <span class="badge" style="margin-bottom:6px;">🚀 বুস্টিং সহ অর্ডার পেজ</span>
+        <h3 style="color:var(--navy); font-size:1.36rem; font-weight:800;">ফেসবুক বুস্টিং প্যাকেজ ও পেমেন্ট পেজ</h3>
+        <p style="color:var(--muted); font-size:0.88rem;">
+          ভিডিওতে ৫০% অ্যাডভান্স করা যাবে, কিন্তু <strong>বুস্টিংয়ের টাকা সম্পূর্ণ ১০০% একবারে পরিশোধ করতে হবে</strong>।
+        </p>
+      </div>
+
+      <div style="background:#FFF7ED; border:1.5px solid #FDBA74; border-radius:14px; padding:14px; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <div>
+            <small style="color:#9A3412; font-weight:800; display:block;">সিলেক্ট করা প্যাকেজ:</small>
+            <strong id="bpSelectedPkgName" style="color:var(--navy); font-size:1.05rem;">🎬 STANDARD (৫০–৫৫ সেকেন্ড)</strong>
+          </div>
+          <div style="text-align:right;">
+            <small style="color:#9A3412; font-weight:800; display:block;">বুস্টিং রেট:</small>
+            <strong id="bpRateText" style="color:var(--orange); font-size:1rem;">সর্বনিম্ন $10 • ১ ডলার = ১৫০৳</strong>
+          </div>
+        </div>
+
+        <label for="bpDollarsInput" style="display:block; font-weight:800; font-size:0.9rem; color:var(--navy); margin-bottom:6px;">
+          কত ডলার বুস্ট করতে চান? (সর্বনিম্ন $<span id="bpMinDollarSpan">10</span>)
+        </label>
+        <input type="number" id="bpDollarsInput" min="10" value="10" oninput="updateBoostingPopupCalc()"
+          style="width:100%; padding:10px 13px; border:1.5px solid var(--orange); border-radius:10px; font-size:16px; font-weight:800; background:#fff;">
+
+        <div class="boost-quick-btns" id="bpQuickBtns" style="margin-top:8px;"></div>
+      </div>
+
+      <div id="bpBillSummary" class="bill-breakdown" style="margin-bottom:14px;"></div>
+
+      <form id="boostingPopupForm" onsubmit="submitBoostingPopupOrder(event)">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>আপনার নাম / পেজের নাম *</label>
+            <input type="text" id="bpCustName" required placeholder="যেমন: Sabbir / Zamzam Food">
+          </div>
+          <div class="form-group">
+            <label>মোবাইল / WhatsApp নম্বর *</label>
+            <input type="tel" id="bpCustPhone" required placeholder="01XXXXXXXXX">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>পেমেন্ট পদ্ধতি সিলেক্ট করুন *</label>
+            <select id="bpPayMethodSelect" onchange="selectPaymentMethodById(this.value)"></select>
+          </div>
+          <div class="form-group">
+            <label>Transaction ID / প্রেরক নম্বর *</label>
+            <input type="text" id="bpTrxId" required placeholder="TrxID বা শেষ ৪ ডিজিট">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>বুস্টিং পোস্ট/ভিডিও লিংক ও টার্গেট অডিয়েন্স বিবরণ</label>
+          <textarea id="bpNote" rows="2" placeholder="যে পোস্ট বা ভিডিও বুস্ট করতে চান তার লিংক, লোকেশন, বয়স ও নির্দেশনা লিখুন..."></textarea>
+        </div>
+
+        <button type="submit" id="bpSubmitBtn" class="btn btn-primary" style="width:100%; font-size:1.02rem;">
+          🚀 বুস্টিংয়ের সম্পূর্ণ টাকা পরিশোধ করে অর্ডার কনফার্ম করুন
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    window.activeBoostingPkgIdx = 1;
+
+    function openBoostingPopupPage(pkgIdx) {
+      window.activeBoostingPkgIdx = pkgIdx;
+      const pkg = siteSettings.packages[pkgIdx] || siteSettings.packages[0];
+      const rate = Number(siteSettings.dollarRate || 150);
+      const minD = Number(siteSettings.minDollar || 10);
+
+      const nameEl = document.getElementById("bpSelectedPkgName");
+      if (nameEl) nameEl.innerText = `${pkg.name} (${pkg.duration})`;
+
+      const rateEl = document.getElementById("bpRateText");
+      if (rateEl) rateEl.innerText = `সর্বনিম্ন $${minD} • ১ ডলার = ${rate}৳`;
+
+      const minSpan = document.getElementById("bpMinDollarSpan");
+      if (minSpan) minSpan.innerText = minD;
+
+      const dInp = document.getElementById("bpDollarsInput");
+      if (dInp) {
+        dInp.min = minD;
+        if (Number(dInp.value || 0) < minD) dInp.value = minD;
+      }
+
+      const quickWrap = document.getElementById("bpQuickBtns");
+      if (quickWrap) {
+        quickWrap.innerHTML = [minD, minD * 2, minD * 3, minD * 5].map(d =>
+          `<button type="button" onclick="setBpDollar(${d})">$${d} (${d * rate}৳ — ১০০% ফুল)</button>`
+        ).join("");
+      }
+
+      const paySel = document.getElementById("bpPayMethodSelect");
+      if (paySel) {
+        paySel.innerHTML = siteSettings.paymentMethods.map(m =>
+          `<option value="${m.id}" ${m.id === selectedPayId ? 'selected' : ''}>${m.name} — ${m.number}</option>`
+        ).join("");
+      }
+
+      updateBoostingPopupCalc();
+      openModal("boostingPopupModal");
+    }
+
+    function setBpDollar(val) {
+      const dInp = document.getElementById("bpDollarsInput");
+      if (dInp) dInp.value = val;
+      updateBoostingPopupCalc();
+    }
+
+    function updateBoostingPopupCalc() {
+      const pkgIdx = Number(window.activeBoostingPkgIdx || 0);
+      const pkg = siteSettings.packages[pkgIdx] || siteSettings.packages[0];
+      const isBoostOnly = Boolean(pkg && (pkg.id === "boost_only" || pkg.isBoostOnly));
+      const rate = Number(siteSettings.dollarRate || 150);
+      const minD = Number(siteSettings.minDollar || 10);
+      const advPct = Number(siteSettings.advancePercent || 50);
+
+      const dollars = Math.max(minD, parseInt(document.getElementById("bpDollarsInput")?.value || minD));
+      const boostCost = dollars * rate;
+      const pkgPrice = isBoostOnly ? 0 : Number(pkg.price || 0);
+      const videoAdvance = isBoostOnly ? 0 : Math.ceil((pkgPrice * advPct) / 100);
+      const videoDue = isBoostOnly ? 0 : Math.max(0, pkgPrice - videoAdvance);
+
+      // Boosting is 100% full payment upfront; video can have advance (or 0 if boost only)
+      const upfrontPayNow = boostCost + videoAdvance;
+      const grandTotal = pkgPrice + boostCost;
+      const dueAfter = Math.max(0, grandTotal - upfrontPayNow);
+
+      const sumEl = document.getElementById("bpBillSummary");
+      if (sumEl) {
+        sumEl.innerHTML = `
+          ${!isBoostOnly ? `<div class="bill-row"><span>প্যাকেজ (${pkg.name}):</span><strong>${pkgPrice}৳</strong></div>` : ''}
+          <div class="bill-row" style="color:#9A3412; font-weight:800;">
+            <span>🚀 বুস্টিং ($${dollars} × ${rate}৳ — ১০০% ফুল পেমেন্ট বাধ্যতামূলক):</span>
+            <strong>${boostCost}৳</strong>
+          </div>
+          <div class="bill-row total"><span>মোট প্যাকেজ ও বুস্টিং বিল:</span><span>${grandTotal}৳</span></div>
+          <div class="advance-custom-box" style="margin-top:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div>
+                <span style="font-weight:800; font-size:0.95rem; display:block;">✅ এখন পরিশোধ করতে হবে (বুস্টিং ১০০% ফুল):</span>
+                <small style="color:#065F46; font-weight:700;">
+                  ${isBoostOnly ? `(বুস্টিংয়ের সম্পূর্ণ ${boostCost}৳ একবারে পরিশোধ করতে হবে)` : `(বুস্টিং ${boostCost}৳ সম্পূর্ণ + ভিডিও অ্যাডভান্স ${videoAdvance}৳)`}
+                </small>
+              </div>
+              <strong style="font-size:1.25rem; font-family:'Plus Jakarta Sans',sans-serif;">${upfrontPayNow}৳</strong>
+            </div>
+          </div>
+          <div class="due-highlight">
+            <span>⏳ বাকি থাকবে (ডেলিভারির সময়):</span>
+            <span>${dueAfter}৳</span>
+          </div>
+        `;
+      }
+
+      const subBtn = document.getElementById("bpSubmitBtn");
+      if (subBtn && !subBtn.disabled) {
+        subBtn.innerText = `🚀 এখনই ${upfrontPayNow}৳ পরিশোধ করে অর্ডার কনফার্ম করুন`;
+      }
+
+      return { pkg, isBoostOnly, rate, minD, dollars, boostCost, pkgPrice, videoAdvance, upfrontPayNow, grandTotal, dueAfter };
+    }
+
+    async function submitBoostingPopupOrder(e) {
+      e.preventDefault();
+      const info = updateBoostingPopupCalc();
+      if (info.dollars < info.minD) {
+        alert(`বুস্টিং সর্বনিম্ন $${info.minD} ডলার থেকে শুরু।`);
+        return;
+      }
+
+      const btn = document.getElementById("bpSubmitBtn");
+      btn.disabled = true;
+      btn.innerText = "বুস্টিং অর্ডার পাঠানো হচ্ছে...";
+
+      const chosenPayId = document.getElementById("bpPayMethodSelect")?.value || selectedPayId;
+      selectPaymentMethodById(chosenPayId, false);
+      const payObj = siteSettings.paymentMethods.find(m => m.id === chosenPayId) || siteSettings.paymentMethods[0];
+
+      const orderData = {
+        id: "CA-" + Math.floor(10000 + Math.random() * 90000),
+        timestamp: Date.now(),
+        name: document.getElementById("bpCustName").value.trim(),
+        phone: document.getElementById("bpCustPhone").value.trim(),
+        pkgName: `${info.pkg.name} (${info.pkg.duration})`,
+        pkgPrice: info.pkgPrice,
+        boostText: `$${info.dollars} (${info.boostCost}৳ — ১০০% ফুল পেইড)`,
+        boostCost: info.boostCost,
+        extraChargeCost: 0,
+        extraChargeReason: "",
+        discount: 0,
+        grandTotal: info.grandTotal,
+        paidAmount: info.upfrontPayNow,
+        dueAmount: info.dueAfter,
+        methodId: payObj.id,
+        methodName: payObj.name,
+        methodNumber: payObj.number,
+        methodLogo: payObj.logo,
+        methodColor: payObj.themeColor || "#0B1D36",
+        trxId: document.getElementById("bpTrxId").value.trim(),
+        note: (() => {
+          const n = document.getElementById("bpNote").value.trim();
+          const bTag = `বুস্টিং $${info.dollars} (${info.boostCost}৳) ১০০% সম্পূর্ণ পরিশোধিত`;
+          return n ? `${bTag} | ${n}` : bTag;
+        })(),
+        approved: false,
+        status: `Pending (${info.upfrontPayNow}৳ পেমেন্ট — বুস্টিং ${info.boostCost}৳ ১০০% ফুল পরিশোধিত, যাচাই চলছে)`,
+        deliveryLink: "",
+        date: new Date().toLocaleDateString("bn-BD"),
+        createdAt: new Date().toLocaleTimeString("bn-BD")
+      };
+
+      try {
+        await saveSingleOrderToFirebase(orderData, { strict: true });
+      } catch (err) {
+        alert("অর্ডার ডাটাবেসে সেভ করতে সমস্যা হয়েছে: " + (err.message || "ইন্টারনেট বা Firebase Rules চেক করুন।"));
+        btn.disabled = false;
+        btn.innerText = `🚀 এখনই ${info.upfrontPayNow}৳ পরিশোধ করে অর্ডার কনফার্ম করুন`;
+        return;
+      }
+
+      localStorage.setItem("coreads_last_order_id", orderData.id);
+      localStorage.setItem("coreads_last_order_phone", orderData.phone);
+      const orders = mergeOrdersSafely([orderData], getLocalOrders());
+      saveLocalOrders(orders);
+      cachedAdminOrders = orders;
+
+      if (liveChannel) {
+        liveChannel.postMessage({ orders, latestOrder: orderData });
+      }
+
+      closeModal("boostingPopupModal");
+
+      document.getElementById("invoiceContent").innerHTML = `
+        <div class="invoice-box" style="border-color:#F59E0B;">
+          <div class="inv-header" style="border-bottom-color:#F59E0B;">
+            <div class="inv-brand">
+              <img src="${siteSettings.logoData || DEFAULT_LOGO_DATA}" alt="${siteSettings.brandName} Logo">
+              <div>
+                <h2 style="color:var(--navy); font-family:'Plus Jakarta Sans',sans-serif; line-height:1.1; font-size:1.25rem;">${siteSettings.brandName}</h2>
+                <p style="font-size:0.78rem; color:var(--orange); font-weight:700;">${siteSettings.brandSub.toUpperCase()}</p>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <span class="status-pill-pending">⏳ PENDING APPROVAL</span>
+              <p style="margin-top:5px; font-size:0.9rem;"><strong>Order ID:</strong> ${orderData.id}</p>
+            </div>
+          </div>
+          <div style="background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:12px; padding:16px; text-align:center;">
+            <h3 style="color:#92400E; margin-bottom:8px;">⏳ আপনার বুস্টিং অর্ডার (${info.upfrontPayNow}৳) Pending অবস্থায় আছে</h3>
+            <p style="color:#334155; font-size:0.94rem; margin-bottom:10px;">
+              বুস্টিংয়ের <strong>${info.boostCost}৳</strong> ১০০% সম্পূর্ণ পেমেন্টসহ অর্ডার রিসিভ হয়েছে। অ্যাডমিন অ্যাপ্রুভ করলেই আপনার অফিশিয়াল ইনভয়েস চলে আসবে।
+            </p>
+            <p style="font-size:0.86rem; color:var(--navy);">
+              <strong>কাস্টমার:</strong> ${orderData.name} (${orderData.phone}) &nbsp;|&nbsp; <strong>মোট বিল:</strong> ${orderData.grandTotal}৳ &nbsp;|&nbsp; <strong>পেইড:</strong> ${orderData.paidAmount}৳ &nbsp;|&nbsp; <strong>বাকি:</strong> ${orderData.dueAmount}৳
+            </p>
+          </div>
+        </div>
+      `;
+      document.getElementById("sendInvWhatsAppBtn").href = buildWhatsAppInvoiceUrl(orderData);
+      openModal("invoiceModal");
+      pollCustomerOrderLive(false);
+      if (customerOrderPoller) clearInterval(customerOrderPoller);
+      customerOrderPoller = setInterval(() => pollCustomerOrderLive(false), 3000);
+      showToastBadge(`বুস্টিং অর্ডার (${orderData.id}) পাঠানো হয়েছে!`);
+
+      e.target.reset();
+      btn.disabled = false;
+      btn.innerText = "🚀 বুস্টিংয়ের সম্পূর্ণ টাকা পরিশোধ করে অর্ডার কনফার্ম করুন";
+    }
+  </script>
+
+  <!-- Separate Pop-Up Order & Payment Page Modal -->
+  <div id="orderPopupModal" class="modal" onclick="handleBackdropClose(event, 'orderPopupModal')">
+    <div class="modal-content boost-popup-page" style="max-width:740px;">
+      <button class="close-modal" onclick="closeModal('orderPopupModal')">&times;</button>
+      <div style="text-align:center; margin-bottom:14px; padding-right:28px;">
+        <span class="badge" style="margin-bottom:6px;">🛒 প্যাকেজ অর্ডার ও পেমেন্ট পেজ</span>
+        <h3 style="color:var(--navy); font-size:1.36rem; font-weight:800;">অর্ডার কনফার্ম ও পেমেন্ট সম্পন্ন করুন</h3>
+        <p style="color:var(--muted); font-size:0.88rem;">
+          সিলেক্ট করা প্যাকেজের তথ্য নিচে দেওয়া আছে — ৫০% বা কাস্টম অ্যাডভান্স পেমেন্ট বসিয়ে এখান থেকেই অর্ডার কনফার্ম করুন।
+        </p>
+      </div>
+
+      <div id="opSelectedPkgBanner" style="background:#EFF6FF; border:1.5px solid #93C5FD; border-radius:14px; padding:12px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <small style="color:var(--blue); font-weight:800; display:block;">সিলেক্ট করা প্যাকেজ:</small>
+          <strong id="opPkgTitle" style="color:var(--navy); font-size:1.05rem;">🎬 STANDARD (৫০–৫৫ সেকেন্ড)</strong>
+        </div>
+        <div style="text-align:right;">
+          <small style="color:var(--blue); font-weight:800; display:block;">প্যাকেজ মূল্য:</small>
+          <strong id="opPkgPrice" style="color:var(--orange); font-size:1.12rem;">999৳</strong>
+        </div>
+      </div>
+
+      <div id="opPaymentNumberBox" style="background:#FFF7ED; border:1.5px solid #FDBA74; border-radius:14px; padding:12px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div id="opPayMethodInfo" style="display:flex; align-items:center; gap:10px;"></div>
+        <button type="button" class="copy-btn" onclick="copySelectedPayNumber()">📋 নম্বর কপি করুন</button>
+      </div>
+
+      <div id="opBillSummary" class="bill-breakdown" style="margin-bottom:14px;"></div>
+
+      <form id="orderPopupForm" onsubmit="submitOrderPopupForm(event)">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>আপনার নাম / পেজের নাম *</label>
+            <input type="text" id="opCustName" required placeholder="যেমন: Sabbir / Zamzam Food">
+          </div>
+          <div class="form-group">
+            <label>মোবাইল / WhatsApp নম্বর *</label>
+            <input type="tel" id="opCustPhone" required placeholder="01XXXXXXXXX">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>পেমেন্ট পদ্ধতি সিলেক্ট করুন *</label>
+          <select id="opPayMethodSelect" onchange="syncOrderPopupPayMethod(this.value)"></select>
+        </div>
+
+        <div class="form-group">
+          <label>কুপন কোড (যদি থাকে)</label>
+          <div class="coupon-row">
+            <input type="text" id="opCouponInput" placeholder="কুপন কোড লিখুন">
+            <button type="button" class="btn btn-dark" style="padding:10px 16px;" onclick="applyOrderPopupCoupon()">Apply</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>প্রোডাক্টের বিবরণ ও রেফারেন্স লিখুন</label>
+          <textarea id="opNote" rows="2" placeholder="আপনার প্রোডাক্টের বিবরণ লিখুন, কেমন ভিডিও চান বা প্রোডাক্ট রেফারেন্স ও AI মডেল দিয়ে চান কি না তা উল্লেখ করুন..."></textarea>
+        </div>
+
+        <button type="submit" id="opSubmitBtn" class="btn btn-primary" style="width:100%; font-size:1.02rem;">
+          ✅ পেমেন্ট সম্পন্ন করে অর্ডার কনফার্ম করুন
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    window.activeOrderPopupPkgIdx = 1;
+    window.opCustomPayValue = null;
+
+    function copySelectedPayNumber() {
+      const m = siteSettings.paymentMethods.find(x => x.id === selectedPayId) || siteSettings.paymentMethods[0];
+      if (m) copyText(String(m.number || "").replace(/\s+/g, ""));
+    }
+
+    function syncOrderPopupPayMethod(payId) {
+      selectPaymentMethodById(payId, false);
+      renderOrderPopupPayHeader();
+    }
+
+    function renderOrderPopupPayHeader() {
+      const m = siteSettings.paymentMethods.find(x => x.id === selectedPayId) || siteSettings.paymentMethods[0];
+      const infoEl = document.getElementById("opPayMethodInfo");
+      if (infoEl && m) {
+        infoEl.innerHTML = `
+          <img src="${m.logo}" alt="${m.name}" style="height:34px; width:56px; object-fit:contain; background:#fff; padding:3px 5px; border-radius:8px; border:1px solid #FDBA74;">
+          <div>
+            <div style="font-size:0.78rem; color:#9A3412; font-weight:800;">পেমেন্ট করুন এই নম্বরে:</div>
+            <div style="font-weight:800; color:var(--navy); font-size:0.95rem;">${m.name}</div>
+            <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; color:var(--blue); font-size:0.9rem;">${m.number} <small style="color:var(--muted);">(${m.note})</small></div>
+          </div>
+        `;
+      }
+    }
+
+        window.opPrevExpanded = false;
+    window.opPayNowExpanded = false;
+
+        window.opPrevExpanded = false;
+    window.opPayNowExpanded = false;
+
+    function openOrderPopupPage(pkgIdx) {
+      window.activeOrderPopupPkgIdx = Number(pkgIdx || 0);
+      window.opCustomPayValue = null;
+      window.opPrevExpanded = false;
+      window.opPayNowExpanded = false;
+      window.opPrevSavedAmt = "";
+      window.opPrevSavedTrx = "";
+      window.opCurSavedTrx = "";
+
+      const pkg = siteSettings.packages[pkgIdx] || siteSettings.packages[0];
+      const isPosterPageCombo = Boolean(pkg && pkg.id === "poster_page_combo");
+      let label = `${pkg.name} (${pkg.duration})`;
+      let price = Number(pkg.price || 0);
+      if (isPosterPageCombo) {
+        const choice = window.selectedPosterPageChoice || (window.activePopupChoiceType === "page_setup"
+          ? { type: "page_setup", price: 1500 }
+          : { type: "poster", qty: 1, unitPrice: 300 });
+        if (choice.type === "page_setup") {
+          price = Number(choice.price || 1500);
+          label = `📱 পেইজ ম্যানেজমেন্ট ও পেইজ সেটআপ (${price}৳ হতে শুরু)`;
+        } else {
+          const pcs = Math.max(1, Number(choice.qty || 1));
+          const unitP = Number(choice.unitPrice || 300);
+          price = pcs * unitP;
+          label = `🎨 পোস্টার ডিজাইন (${unitP}৳ × ${pcs} পিস)`;
+        }
+      }
+
+      const tEl = document.getElementById("opPkgTitle");
+      if (tEl) tEl.innerText = label;
+      const pEl = document.getElementById("opPkgPrice");
+      if (pEl) pEl.innerText = `${price}৳`;
+
+      const paySel = document.getElementById("opPayMethodSelect");
+      if (paySel) {
+        paySel.innerHTML = siteSettings.paymentMethods.map(m =>
+          `<option value="${m.id}" ${m.id === selectedPayId ? 'selected' : ''}>${m.name} — ${m.number}</option>`
+        ).join("");
+      }
+      renderOrderPopupPayHeader();
+      updateOrderPopupCalc();
+      openModal("orderPopupModal");
+    }
+
+    function applyOrderPopupCoupon() {
+      const code = (document.getElementById("opCouponInput")?.value || "").trim().toUpperCase();
+      const validCode = (siteSettings.couponCode || "CORE10").toUpperCase();
+      if (!code) {
+        alert("কুপন কোড লিখুন!");
+        return;
+      }
+      if (code === validCode) {
+        discountPercent = Number(siteSettings.couponPercent || 10);
+        alert(`অভিনন্দন! ${validCode} কুপন কোড ব্যবহার করায় ${discountPercent}% ডিসকাউন্ট যুক্ত হয়েছে।`);
+      } else {
+        discountPercent = 0;
+        alert("সঠিক কুপন কোড দিন।");
+      }
+      updateOrderPopupCalc();
+    }
+
+    function toggleOpPrevPopupBox() {
+      window.opPrevExpanded = !window.opPrevExpanded;
+      updateOrderPopupCalc();
+      if (window.opPrevExpanded) {
+        setTimeout(() => {
+          const el = document.getElementById("opPrevAmt");
+          if (el) { el.focus(); el.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+        }, 40);
+      }
+    }
+
+    function toggleOpPayNowPopupBox(defaultTargetAmt) {
+      window.opPayNowExpanded = !window.opPayNowExpanded;
+      if (window.opPayNowExpanded && (window.opCustomPayValue === null || window.opCustomPayValue === 0)) {
+        window.opCustomPayValue = Math.max(0, Number(defaultTargetAmt || 0));
+      }
+      updateOrderPopupCalc();
+      if (window.opPayNowExpanded) {
+        setTimeout(() => {
+          const el = document.getElementById("opCustomPayInput");
+          if (el) { el.focus(); el.select(); el.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+        }, 40);
+      }
+    }
+
+    function onOpTopAdvanceChange(val) {
+      if (val === "") {
+        window.opCustomPayValue = 0;
+      } else {
+        window.opCustomPayValue = Math.max(0, Math.floor(Number(val) || 0));
+      }
+      updateOrderPopupCalc();
+    }
+
+    function onOpPrevAmtChange(val) {
+      window.opPrevSavedAmt = (val === "") ? "" : Math.max(0, Number(val) || 0);
+      if (Number(window.opPrevSavedAmt || 0) > 0) window.opPrevExpanded = true;
+      updateOrderPopupCalc();
+    }
+
+    function onOpPrevTrxChange(val) {
+      window.opPrevSavedTrx = val;
+      if (String(val || "").trim().length > 0) window.opPrevExpanded = true;
+      updateOrderPopupCalc();
+    }
+
+    function onOpPayAmountChange(val) {
+      if (val === "") {
+        window.opCustomPayValue = 0;
+      } else {
+        window.opCustomPayValue = Math.max(0, Math.floor(Number(val) || 0));
+      }
+      updateOrderPopupCalc();
+    }
+
+    function onOpCurTrxChange(val) {
+      window.opCurSavedTrx = val;
+    }
+
+    function updateOrderPopupCalc() {
+      const pkgIdx = Number(window.activeOrderPopupPkgIdx || 0);
+      const pkg = siteSettings.packages[pkgIdx] || siteSettings.packages[0];
+      const isPosterPageCombo = Boolean(pkg && pkg.id === "poster_page_combo");
+      const isBoostOnly = Boolean(pkg && (pkg.id === "boost_only" || pkg.isBoostOnly));
+
+      let label = `${pkg.name} (${pkg.duration})`;
+      let pkgPrice = isBoostOnly ? 0 : Number(pkg.price || 0);
+      if (isPosterPageCombo) {
+        const choice = window.selectedPosterPageChoice || (window.activePopupChoiceType === "page_setup"
+          ? { type: "page_setup", price: 1500 }
+          : { type: "poster", qty: 1, unitPrice: 300 });
+        if (choice.type === "page_setup") {
+          pkgPrice = Number(choice.price || 1500);
+          label = `📱 পেইজ ম্যানেজমেন্ট ও পেইজ সেটআপ (${pkgPrice}৳ হতে শুরু)`;
+        } else {
+          const pcs = Math.max(1, Number(choice.qty || 1));
+          const unitP = Number(choice.unitPrice || 300);
+          pkgPrice = pcs * unitP;
+          label = `🎨 পোস্টার ডিজাইন (${unitP}৳ × ${pcs} পিস)`;
+        }
+      }
+
+      const boostEnabled = isBoostOnly || Boolean(document.getElementById("enableBoost")?.checked);
+      const rate = Number(siteSettings.dollarRate || 150);
+      const minD = Number(siteSettings.minDollar || 10);
+      const boostDollars = boostEnabled ? Math.max(minD, parseInt(document.getElementById("boostDollars")?.value || minD)) : 0;
+      const boostCost = boostEnabled ? (boostDollars * rate) : 0;
+
+      const discount = (isBoostOnly || isPosterPageCombo) ? 0 : Math.round((pkgPrice * discountPercent) / 100);
+      const baseTotal = Math.max(0, (pkgPrice - discount) + boostCost);
+
+      const prevAmtVal = Number(window.opPrevSavedAmt || 0);
+      const prevTrxVal = String(window.opPrevSavedTrx || "").trim();
+      const hasSecondBoxActive = Boolean(window.opPrevExpanded || window.opPayNowExpanded || prevAmtVal > 0 || prevTrxVal.length > 0);
+      const prevAmt = hasSecondBoxActive ? prevAmtVal : 0;
+      const prevTrx = hasSecondBoxActive ? prevTrxVal : "";
+
+      const remainingAfterPrev = Math.max(0, baseTotal - prevAmt);
+      const defaultAdv = (isPosterPageCombo || isBoostOnly)
+        ? remainingAfterPrev
+        : (hasSecondBoxActive && prevAmt > 0 ? remainingAfterPrev : Math.ceil((baseTotal * Number(siteSettings.advancePercent || 50)) / 100));
+
+      const curPay = (window.opCustomPayValue !== null) ? Math.max(0, window.opCustomPayValue) : defaultAdv;
+      const curTrx = String(window.opCurSavedTrx || "");
+
+      const combinedPaid = hasSecondBoxActive ? (prevAmt + curPay) : curPay;
+      const extraCharge = Math.max(0, combinedPaid - baseTotal);
+      const grandTotal = baseTotal + extraCharge;
+      const dueAmount = Math.max(0, grandTotal - combinedPaid);
+      const pct = grandTotal > 0 ? Math.round((combinedPaid / grandTotal) * 100) : 0;
+
+      const sumEl = document.getElementById("opBillSummary");
+      if (sumEl) {
+        sumEl.innerHTML = `
+          <div class="bill-row"><span>প্যাকেজ মূল্য (${label}):</span><strong>${pkgPrice}৳</strong></div>
+          ${boostEnabled ? `<div class="bill-row"><span>বুস্টিং ($${boostDollars} × ${rate}৳):</span><strong>${boostCost}৳</strong></div>` : ''}
+          ${extraCharge > 0 ? `<div class="bill-row" style="color:#C2410C; font-weight:800;"><span>➕ অতিরিক্ত চার্জ (প্যাকেজের বাইরে অতিরিক্ত যুক্ত):</span><strong>+${extraCharge}৳</strong></div>` : ''}
+          ${discount > 0 ? `<div class="bill-row"><span>কুপন ডিসকাউন্ট:</span><strong>-${discount}৳</strong></div>` : ''}
+          <div class="bill-row total"><span>সর্বমোট বিল (প্যাকেজ + অতিরিক্ত চার্জ):</span><span>${grandTotal}৳</span></div>
+
+          <!-- বক্স ১: এখন ৫০% অ্যাডভান্স করুন (কাস্টমার চাইলে নিজের ইচ্ছামতো টাকা বসাতে পারবেন) -->
+          <div class="advance-custom-box">
+            <div class="advance-custom-top">
+              <div>
+                <span style="font-weight:800; font-size:0.96rem; display:block;">💳 এখন ${siteSettings.advancePercent || 50}% অ্যাডভান্স করুন (ইচ্ছামতো টাকা বসান):</span>
+                <small style="color:#065F46; font-weight:700;">(নতুন অর্ডারের ক্ষেত্রে এখানে ৫০% বা নিজের ইচ্ছামতো টাকা বসিয়ে অ্যাডভান্স করতে পারবেন)</small>
+              </div>
+              <div class="advance-custom-input-wrap">
+                <input type="number" id="opTopAdvanceInput" min="0" max="999999" value="${curPay}"
+                  oninput="onOpTopAdvanceChange(this.value)" title="এখানে এখন অ্যাডভান্স টাকার পরিমাণ লিখুন">
+                <strong style="font-size:1.08rem; color:var(--success);">৳</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== আলাদা সেকশন ২: আগে পেমেন্ট করেছি / এখন পেমেন্ট করুন ==================== -->
+          <div style="margin-top:12px; background:#FFFBEB; border:2px solid #F59E0B; border-radius:14px; padding:12px;">
+            <div style="font-weight:800; font-size:0.94rem; color:#92400E; margin-bottom:8px;">
+              🔁 আগে পেমেন্ট করেছি / বাকি ৫০% বা অতিরিক্ত টাকা সমন্বয় (আলাদা বক্স)
+            </div>
+
+            <div class="form-row-2" style="gap:8px; margin-bottom:0;">
+              <button type="button" class="adv-mini-btn" style="padding:9px 10px; font-size:0.86rem; font-weight:800; background:${window.opPrevExpanded ? '#92400E' : '#fff'}; color:${window.opPrevExpanded ? '#fff' : '#92400E'}; border:1.5px solid #D97706; width:100%;" onclick="toggleOpPrevPopupBox()">
+                🔁 আগে অ্যাডভান্স করেছি ${prevAmt > 0 ? '(' + prevAmt + '৳)' : ''}
+              </button>
+              <button type="button" class="adv-mini-btn" style="padding:9px 10px; font-size:0.86rem; font-weight:800; background:${window.opPayNowExpanded ? '#15803D' : 'var(--success)'}; color:#fff; border:1.5px solid var(--success); width:100%;" onclick="toggleOpPayNowPopupBox(${remainingAfterPrev > 0 ? remainingAfterPrev : baseTotal})">
+                ✅ এখন পেমেন্ট করুন (${curPay}৳)
+              </button>
+            </div>
+
+            <!-- "আগে অ্যাডভান্স করেছি" ক্লিক করলে নিচে আলাদা দুইটা বক্স: টাকা ও ট্রানজেকশন আইডি -->
+            <div id="opPrevAnimBox" style="display:${window.opPrevExpanded ? 'block' : 'none'}; background:#fff; border:2px solid #F59E0B; border-radius:12px; padding:11px; margin-top:10px; box-shadow:0 8px 20px rgba(245,158,11,0.16); animation:modalPopIn 0.36s var(--bounce) forwards;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:0.84rem; font-weight:800; color:#92400E;">🔁 আগে অ্যাডভান্স করেছি — টাকা ও Transaction ID:</span>
+                <button type="button" onclick="toggleOpPrevPopupBox()" style="background:none; border:none; color:#92400E; font-weight:800; cursor:pointer; font-size:0.95rem;">&times;</button>
+              </div>
+              <div class="form-row-2" style="gap:10px; margin-bottom:0;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="opPrevAmt" style="font-size:0.8rem; color:#78350F;">আগে অ্যাডভান্স করেছি (টাকা)</label>
+                  <input type="number" id="opPrevAmt" min="0" value="${window.opPrevSavedAmt ?? ''}" placeholder="যেমন: 500" oninput="onOpPrevAmtChange(this.value)">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="opPrevTrx" style="font-size:0.8rem; color:#78350F;">আগের Transaction ID</label>
+                  <input type="text" id="opPrevTrx" value="${prevTrx.replace(/"/g, '&quot;')}" placeholder="আগের TrxID লিখুন" oninput="onOpPrevTrxChange(this.value)">
+                </div>
+              </div>
+            </div>
+
+            <!-- "এখন পেমেন্ট করুন" ক্লিক করলে নিচে আলাদা দুইটা বক্স: টাকা ও ট্রানজেকশন আইডি -->
+            <div id="opPayNowAnimBox" style="display:${window.opPayNowExpanded ? 'block' : 'none'}; background:#ECFDF5; border:2px solid #10B981; border-radius:12px; padding:11px; margin-top:10px; box-shadow:0 8px 20px rgba(16,185,129,0.16); animation:modalPopIn 0.36s var(--bounce) forwards;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:0.84rem; font-weight:800; color:#065F46;">✅ এখন পেমেন্ট করুন — টাকা ও Transaction ID:</span>
+                <button type="button" onclick="toggleOpPayNowPopupBox()" style="background:none; border:none; color:#065F46; font-weight:800; cursor:pointer; font-size:0.95rem;">&times;</button>
+              </div>
+              <div class="form-row-2" style="gap:10px; margin-bottom:0;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="opCustomPayInput" style="font-size:0.8rem; color:#065F46;">এখন পেমেন্ট করুন (টাকা) *</label>
+                  <input type="number" id="opCustomPayInput" min="0" max="999999" value="${curPay}" oninput="onOpPayAmountChange(this.value)">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="opTrxId" style="font-size:0.8rem; color:#065F46;">এখনকার Transaction ID *</label>
+                  <input type="text" id="opTrxId" required value="${curTrx.replace(/"/g, '&quot;')}" placeholder="এখনকার TrxID বা শেষ ৪ ডিজিট" oninput="onOpCurTrxChange(this.value)">
+                </div>
+              </div>
+              <small style="color:#065F46; font-weight:700; display:block; margin-top:6px;">(${pct}% পরিশোধিত • আগে অ্যাডভান্স + এখনকার পেমেন্ট মিলিয়ে টোটাল ইনভয়েস হবে)</small>
+            </div>
+          </div>
+
+          ${hasSecondBoxActive ? `<div class="bill-row" style="color:#065F46; font-weight:800; margin-top:10px;"><span>🔁 আগে অ্যাডভান্স (${prevAmt}৳) + এখন পেমেন্ট (${curPay}৳):</span><span>${combinedPaid}৳</span></div>` : ''}
+          ${extraCharge > 0 ? `<div class="bill-row" style="color:#C2410C; font-weight:800;"><span>➕ অতিরিক্ত চার্জ (প্যাকেজের বাইরে অতিরিক্ত যুক্ত):</span><span>+${extraCharge}৳</span></div>` : ''}
+          <div class="due-highlight">
+            <span>⏳ বাকি থাকবে (Due):</span>
+            <span>${dueAmount}৳</span>
+          </div>
+        `;
+      }
+
+      const subBtn = document.getElementById("opSubmitBtn");
+      if (subBtn && !subBtn.disabled) {
+        subBtn.innerText = `✅ অর্ডার কনফার্ম করুন (${combinedPaid}৳ পেইড / ${grandTotal}৳ মোট) ও ইনভয়েস তৈরি করুন`;
+      }
+
+      return { label, pkgPrice, boostEnabled, boostDollars, boostCost, extraCharge, discount, baseTotal, grandTotal, curPay, prevAmt, prevTrx, combinedPaid, dueAmount, hasPrev: hasSecondBoxActive };
+    }
+
+    async function submitOrderPopupForm(e) {
+      e.preventDefault();
+      const calc = updateOrderPopupCalc();
+      const topAdvEl = document.getElementById("opTopAdvanceInput");
+      const payNowAmtEl = document.getElementById("opCustomPayInput");
+      const prevAmtEl = document.getElementById("opPrevAmt");
+      const prevTrxEl = document.getElementById("opPrevTrx");
+      const curTrxEl = document.getElementById("opTrxId");
+
+      const prevAmt = Math.max(0, Number(prevAmtEl ? prevAmtEl.value : (window.opPrevSavedAmt || 0)) || 0);
+      const prevTrx = String(prevTrxEl ? prevTrxEl.value : (window.opPrevSavedTrx || "")).trim();
+      const curPay = Math.max(0, Number(
+        (payNowAmtEl && window.opPayNowExpanded) ? payNowAmtEl.value :
+        (topAdvEl ? topAdvEl.value : calc.curPay)
+      ) || 0);
+      const curTrx = String((curTrxEl ? curTrxEl.value : (window.opCurSavedTrx || "")) || "").trim();
+
+      const hasPrev = Boolean(window.opPrevExpanded || prevAmt > 0 || prevTrx.length > 0);
+      const hasSecondBox = Boolean(hasPrev || window.opPayNowExpanded);
+      const combinedPaid = hasSecondBox ? (prevAmt + curPay) : curPay;
+
+      if (combinedPaid <= 0) {
+        alert("অনুগ্রহ করে অ্যাডভান্স বা পেমেন্টের টাকার পরিমাণ বসান।");
+        return;
+      }
+      if (!curTrx) {
+        if (!window.opPayNowExpanded) {
+          window.opPayNowExpanded = true;
+          updateOrderPopupCalc();
+        }
+        setTimeout(() => {
+          const f = document.getElementById("opTrxId");
+          if (f) f.focus();
+        }, 50);
+        alert("অনুগ্রহ করে Transaction ID লিখুন।");
+        return;
+      }
+
+      const baseTotal = Math.max(0, (calc.pkgPrice - calc.discount) + calc.boostCost);
+      const extraChargeCost = Math.max(0, combinedPaid - baseTotal);
+      const extraChargeReason = extraChargeCost > 0 ? "প্যাকেজের বাইরে অতিরিক্ত চার্জ/পেমেন্ট" : "";
+      const finalGrandTotal = baseTotal + extraChargeCost;
+      const finalDue = Math.max(0, finalGrandTotal - combinedPaid);
+
+      const btn = document.getElementById("opSubmitBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "অর্ডার ও মোট ইনভয়েস তৈরি হচ্ছে...";
+      }
+
+      const paySelVal = document.getElementById("opPayMethodSelect")?.value || selectedPayId;
+      const payObj = siteSettings.paymentMethods.find(m => m.id === paySelVal) || siteSettings.paymentMethods[0];
+      const nameVal = (document.getElementById("opCustName")?.value || "").trim();
+      const phoneVal = (document.getElementById("opCustPhone")?.value || "").trim();
+      const noteBase = (document.getElementById("opOrderNote")?.value || "").trim();
+
+      const orderData = {
+        id: "CA-" + Math.floor(10000 + Math.random() * 90000),
+        timestamp: Date.now(),
+        name: nameVal,
+        phone: phoneVal,
+        pkgName: calc.label,
+        pkgPrice: calc.pkgPrice,
+        boostText: calc.boostEnabled ? `$${calc.boostDollars} (${calc.boostCost}৳)` : "নেই",
+        boostCost: calc.boostCost,
+        extraChargeCost,
+        extraChargeReason,
+        discount: calc.discount,
+        grandTotal: finalGrandTotal,
+        paidAmount: combinedPaid,
+        dueAmount: finalDue,
+        methodId: payObj.id,
+        methodName: payObj.name,
+        methodNumber: payObj.number,
+        methodLogo: payObj.logo,
+        methodColor: payObj.themeColor || "#0B1D36",
+        trxId: curTrx,
+        prevTrxId: hasPrev ? prevTrx : "",
+        prevPaidAmount: hasPrev ? prevAmt : 0,
+        currentInstallmentPaid: curPay,
+        isSecondInstallment: hasSecondBox,
+        note: [
+          noteBase,
+          extraChargeCost > 0 ? `অতিরিক্ত চার্জ: +${extraChargeCost}৳ (${extraChargeReason})` : "",
+          hasPrev ? `আগে অ্যাডভান্স: ${prevAmt}৳ (TrxID: ${prevTrx || 'N/A'}) + এখন পেমেন্ট: ${curPay}৳ (TrxID: ${curTrx}) = মোট পেইড: ${combinedPaid}৳` : ""
+        ].filter(Boolean).join(" | "),
+        approved: false,
+        status: hasPrev
+          ? `Pending (আগে অ্যাডভান্স ${prevAmt}৳ + এখন পেমেন্ট ${curPay}৳ = মোট ${combinedPaid}৳ — অনুমোদন অপেক্ষমান)`
+          : `Pending (${combinedPaid}৳ পেমেন্ট — অনুমোদন অপেক্ষমান)`,
+        deliveryLink: "",
+        date: new Date().toLocaleDateString("bn-BD"),
+        createdAt: new Date().toLocaleTimeString("bn-BD")
+      };
+
+      try {
+        await saveSingleOrderToFirebase(orderData, { strict: true });
+      } catch (err) {
+        alert("অর্ডার ডাটাবেসে সেভ করতে সমস্যা হয়েছে: " + (err.message || err));
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = `✅ অর্ডার কনফার্ম করুন (${combinedPaid}৳ পেইড / ${finalGrandTotal}৳ মোট) ও ইনভয়েস তৈরি করুন`;
+        }
+        return;
+      }
+
+      localStorage.setItem("coreads_last_order_id", orderData.id);
+      localStorage.setItem("coreads_last_order_phone", orderData.phone);
+      const orders = mergeOrdersSafely([orderData], getLocalOrders());
+      saveLocalOrders(orders);
+      cachedAdminOrders = orders;
+      if (liveChannel) liveChannel.postMessage({ orders, latestOrder: orderData });
+      if (isAdminLoggedIn) {
+        updateAdminStats(orders);
+        renderAdminWorkDashboard(orders, orderData);
+        renderAdminOrdersTable();
+      }
+
+      closeModal("orderPopupModal");
+      showInvoice(orderData);
+      document.getElementById("orderPopupForm")?.reset();
+      window.opCustomPayValue = null;
+      window.opPrevExpanded = false;
+      window.opPayNowExpanded = false;
+      window.opPrevSavedAmt = "";
+      window.opPrevSavedTrx = "";
+      window.opCurSavedTrx = "";
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = "✅ অর্ডার কনফার্ম করুন ও ইনভয়েস তৈরি করুন";
+      }
+    }
+
+function renderOrderPopupPayHeader() {
+      const m = siteSettings.paymentMethods.find(x => x.id === selectedPayId) || siteSettings.paymentMethods[0];
+      const infoEl = document.getElementById("opPayMethodInfo");
+      if (infoEl && m) {
+        infoEl.innerHTML = `
+          <img src="${m.logo}" alt="${m.name}" style="height:34px; width:56px; object-fit:contain; background:#fff; padding:3px 5px; border-radius:8px; border:1px solid #FDBA74;">
+          <div>
+            <div style="font-size:0.78rem; color:#9A3412; font-weight:800;">পেমেন্ট করুন এই নম্বরে:</div>
+            <div style="font-weight:800; color:var(--navy); font-size:0.95rem;">${m.name}</div>
+            <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; color:var(--blue); font-size:0.9rem;">${m.number} <small style="color:var(--muted);">(${m.note})</small></div>
+          </div>
+        `;
+      }
+    }
+
+        window.opPrevExpanded = false;
+    window.opPayNowExpanded = false;
+
+        window.opPrevExpanded = false;
+    window.opPayNowExpanded = false;
+
+    function openOrderPopupPage(pkgIdx) {
+      window.activeOrderPopupPkgIdx = Number(pkgIdx || 0);
+      window.opCustomPayValue = null;
+      window.opPrevExpanded = false;
+      window.opPayNowExpanded = false;
+      window.opPrevSavedAmt = "";
+      window.opPrevSavedTrx = "";
+      window.opCurSavedTrx = "";
+
+      const pkg = siteSettings.packages[pkgIdx] || siteSettings.packages[0];
+      const isPosterPageCombo = Boolean(pkg && pkg.id === "poster_page_combo");
+      let label = `${pkg.name} (${pkg.duration})`;
+      let price = Number(pkg.price || 0);
+      if (isPosterPageCombo) {
+        const choice = window.selectedPosterPageChoice || (window.activePopupChoiceType === "page_setup"
+          ? { type: "page_setup", price: 1500 }
+          : { type: "poster", qty: 1, unitPrice: 300 });
+        if (choice.type === "page_setup") {
+          price = Number(choice.price || 1500);
+          label = `📱 পেইজ ম্যানেজমেন্ট ও পেইজ সেটআপ (${price}৳ হতে শুরু)`;
+        } else {
+          const pcs = Math.max(1, Number(choice.qty || 1));
+          const unitP = Number(choice.unitPrice || 300);
+          price = pcs * unitP;
+          label = `🎨 পোস্টার ডিজাইন (${unitP}৳ × ${pcs} পিস)`;
+        }
+      }
+
+      const tEl = document.getElementById("opPkgTitle");
+      if (tEl) tEl.innerText = label;
+      const pEl = document.getElementById("opPkgPrice");
+      if (pEl) pEl.innerText = `${price}৳`;
+
+      const paySel = document.getElementById("opPayMethodSelect");
+      if (paySel) {
+        paySel.innerHTML = siteSettings.paymentMethods.map(m =>
+          `<option value="${m.id}" ${m.id === selectedPayId ? 'selected' : ''}>${m.name} — ${m.number}</option>`
+        ).join("");
+      }
+      renderOrderPopupPayHeader();
+      updateOrderPopupCalc();
+      openModal("orderPopupModal");
+    }
+
+    function applyOrderPopupCoupon() {
+      const code = (document.getElementById("opCouponInput")?.value || "").trim().toUpperCase();
+      const validCode = (siteSettings.couponCode || "CORE10").toUpperCase();
+      if (!code) {
+        alert("কুপন কোড লিখুন!");
+        return;
+      }
+      if (code === validCode) {
+        discountPercent = Number(siteSettings.couponPercent || 10);
+        alert(`অভিনন্দন! ${validCode} কুপন কোড ব্যবহার করায় ${discountPercent}% ডিসকাউন্ট যুক্ত হয়েছে।`);
+      } else {
+        discountPercent = 0;
+        alert("সঠিক কুপন কোড দিন।");
+      }
+      updateOrderPopupCalc();
+    }
+
+    function toggleOpPrevPopupBox() {
+      window.opPrevExpanded = !window.opPrevExpanded;
+      updateOrderPopupCalc();
+      if (window.opPrevExpanded) {
+        setTimeout(() => {
+          const el = document.getElementById("opPrevAmt");
+          if (el) { el.focus(); el.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+        }, 40);
+      }
+    }
+
+    function toggleOpPayNowPopupBox(defaultTargetAmt) {
+      window.opPayNowExpanded = !window.opPayNowExpanded;
+      if (window.opPayNowExpanded && (window.opCustomPayValue === null || window.opCustomPayValue === 0)) {
+        window.opCustomPayValue = Math.max(0, Number(defaultTargetAmt || 0));
+      }
+      updateOrderPopupCalc();
+      if (window.opPayNowExpanded) {
+        setTimeout(() => {
+          const el = document.getElementById("opCustomPayInput");
+          if (el) { el.focus(); el.select(); el.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+        }, 40);
+      }
+    }
+
+    function onOpTopAdvanceChange(val) {
+      if (val === "") {
+        window.opCustomPayValue = 0;
+      } else {
+        window.opCustomPayValue = Math.max(0, Math.floor(Number(val) || 0));
+      }
+      updateOrderPopupCalc();
+    }
+
+    function onOpPrevAmtChange(val) {
+      window.opPrevSavedAmt = (val === "") ? "" : Math.max(0, Number(val) || 0);
+      if (Number(window.opPrevSavedAmt || 0) > 0) window.opPrevExpanded = true;
+      updateOrderPopupCalc();
+    }
+
+    function onOpPrevTrxChange(val) {
+      window.opPrevSavedTrx = val;
+      if (String(val || "").trim().length > 0) window.opPrevExpanded = true;
+      updateOrderPopupCalc();
+    }
+
+    function onOpPayAmountChange(val) {
+      if (val === "") {
+        window.opCustomPayValue = 0;
+      } else {
+        window.opCustomPayValue = Math.max(0, Math.floor(Number(val) || 0));
+      }
+      updateOrderPopupCalc();
+    }
+
+    function onOpCurTrxChange(val) {
+      window.opCurSavedTrx = val;
+    }
+
+    function updateOrderPopupCalc() {
+      const pkgIdx = Number(window.activeOrderPopupPkgIdx || 0);
+      const pkg = siteSettings.packages[pkgIdx] || siteSettings.packages[0];
+      const isPosterPageCombo = Boolean(pkg && pkg.id === "poster_page_combo");
+      const isBoostOnly = Boolean(pkg && (pkg.id === "boost_only" || pkg.isBoostOnly));
+
+      let label = `${pkg.name} (${pkg.duration})`;
+      let pkgPrice = isBoostOnly ? 0 : Number(pkg.price || 0);
+      if (isPosterPageCombo) {
+        const choice = window.selectedPosterPageChoice || (window.activePopupChoiceType === "page_setup"
+          ? { type: "page_setup", price: 1500 }
+          : { type: "poster", qty: 1, unitPrice: 300 });
+        if (choice.type === "page_setup") {
+          pkgPrice = Number(choice.price || 1500);
+          label = `📱 পেইজ ম্যানেজমেন্ট ও পেইজ সেটআপ (${pkgPrice}৳ হতে শুরু)`;
+        } else {
+          const pcs = Math.max(1, Number(choice.qty || 1));
+          const unitP = Number(choice.unitPrice || 300);
+          pkgPrice = pcs * unitP;
+          label = `🎨 পোস্টার ডিজাইন (${unitP}৳ × ${pcs} পিস)`;
+        }
+      }
+
+      const boostEnabled = isBoostOnly || Boolean(document.getElementById("enableBoost")?.checked);
+      const rate = Number(siteSettings.dollarRate || 150);
+      const minD = Number(siteSettings.minDollar || 10);
+      const boostDollars = boostEnabled ? Math.max(minD, parseInt(document.getElementById("boostDollars")?.value || minD)) : 0;
+      const boostCost = boostEnabled ? (boostDollars * rate) : 0;
+
+      const discount = (isBoostOnly || isPosterPageCombo) ? 0 : Math.round((pkgPrice * discountPercent) / 100);
+      const baseTotal = Math.max(0, (pkgPrice - discount) + boostCost);
+
+      const prevAmtVal = Number(window.opPrevSavedAmt || 0);
+      const prevTrxVal = String(window.opPrevSavedTrx || "").trim();
+      const hasSecondBoxActive = Boolean(window.opPrevExpanded || window.opPayNowExpanded || prevAmtVal > 0 || prevTrxVal.length > 0);
+      const prevAmt = hasSecondBoxActive ? prevAmtVal : 0;
+      const prevTrx = hasSecondBoxActive ? prevTrxVal : "";
+
+      const remainingAfterPrev = Math.max(0, baseTotal - prevAmt);
+      const defaultAdv = (isPosterPageCombo || isBoostOnly)
+        ? remainingAfterPrev
+        : (hasSecondBoxActive && prevAmt > 0 ? remainingAfterPrev : Math.ceil((baseTotal * Number(siteSettings.advancePercent || 50)) / 100));
+
+      const curPay = (window.opCustomPayValue !== null) ? Math.max(0, window.opCustomPayValue) : defaultAdv;
+      const curTrx = String(window.opCurSavedTrx || "");
+
+      const combinedPaid = hasSecondBoxActive ? (prevAmt + curPay) : curPay;
+      const extraCharge = Math.max(0, combinedPaid - baseTotal);
+      const grandTotal = baseTotal + extraCharge;
+      const dueAmount = Math.max(0, grandTotal - combinedPaid);
+      const pct = grandTotal > 0 ? Math.round((combinedPaid / grandTotal) * 100) : 0;
+
+      const sumEl = document.getElementById("opBillSummary");
+      if (sumEl) {
+        sumEl.innerHTML = `
+          <div class="bill-row"><span>প্যাকেজ মূল্য (${label}):</span><strong>${pkgPrice}৳</strong></div>
+          ${boostEnabled ? `<div class="bill-row"><span>বুস্টিং ($${boostDollars} × ${rate}৳):</span><strong>${boostCost}৳</strong></div>` : ''}
+          ${extraCharge > 0 ? `<div class="bill-row" style="color:#C2410C; font-weight:800;"><span>➕ অতিরিক্ত চার্জ (প্যাকেজের বাইরে অতিরিক্ত যুক্ত):</span><strong>+${extraCharge}৳</strong></div>` : ''}
+          ${discount > 0 ? `<div class="bill-row"><span>কুপন ডিসকাউন্ট:</span><strong>-${discount}৳</strong></div>` : ''}
+          <div class="bill-row total"><span>সর্বমোট বিল (প্যাকেজ + অতিরিক্ত চার্জ):</span><span>${grandTotal}৳</span></div>
+
+          <!-- বক্স ১: এখন ৫০% অ্যাডভান্স করুন (কাস্টমার চাইলে নিজের ইচ্ছামতো টাকা বসাতে পারবেন) -->
+          <div class="advance-custom-box">
+            <div class="advance-custom-top">
+              <div>
+                <span style="font-weight:800; font-size:0.96rem; display:block;">💳 এখন ${siteSettings.advancePercent || 50}% অ্যাডভান্স করুন (ইচ্ছামতো টাকা বসান):</span>
+                <small style="color:#065F46; font-weight:700;">(নতুন অর্ডারের ক্ষেত্রে এখানে ৫০% বা নিজের ইচ্ছামতো টাকা বসিয়ে অ্যাডভান্স করতে পারবেন)</small>
+              </div>
+              <div class="advance-custom-input-wrap">
+                <input type="number" id="opTopAdvanceInput" min="0" max="999999" value="${curPay}"
+                  oninput="onOpTopAdvanceChange(this.value)" title="এখানে এখন অ্যাডভান্স টাকার পরিমাণ লিখুন">
+                <strong style="font-size:1.08rem; color:var(--success);">৳</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== আলাদা সেকশন ২: আগে পেমেন্ট করেছি / এখন পেমেন্ট করুন ==================== -->
+          <div style="margin-top:12px; background:#FFFBEB; border:2px solid #F59E0B; border-radius:14px; padding:12px;">
+            <div style="font-weight:800; font-size:0.94rem; color:#92400E; margin-bottom:8px;">
+              🔁 আগে পেমেন্ট করেছি / বাকি ৫০% বা অতিরিক্ত টাকা সমন্বয় (আলাদা বক্স)
+            </div>
+
+            <div class="form-row-2" style="gap:8px; margin-bottom:0;">
+              <button type="button" class="adv-mini-btn" style="padding:9px 10px; font-size:0.86rem; font-weight:800; background:${window.opPrevExpanded ? '#92400E' : '#fff'}; color:${window.opPrevExpanded ? '#fff' : '#92400E'}; border:1.5px solid #D97706; width:100%;" onclick="toggleOpPrevPopupBox()">
+                🔁 আগে অ্যাডভান্স করেছি ${prevAmt > 0 ? '(' + prevAmt + '৳)' : ''}
+              </button>
+              <button type="button" class="adv-mini-btn" style="padding:9px 10px; font-size:0.86rem; font-weight:800; background:${window.opPayNowExpanded ? '#15803D' : 'var(--success)'}; color:#fff; border:1.5px solid var(--success); width:100%;" onclick="toggleOpPayNowPopupBox(${remainingAfterPrev > 0 ? remainingAfterPrev : baseTotal})">
+                ✅ এখন পেমেন্ট করুন (${curPay}৳)
+              </button>
+            </div>
+
+            <!-- "আগে অ্যাডভান্স করেছি" ক্লিক করলে নিচে আলাদা দুইটা বক্স: টাকা ও ট্রানজেকশন আইডি -->
+            <div id="opPrevAnimBox" style="display:${window.opPrevExpanded ? 'block' : 'none'}; background:#fff; border:2px solid #F59E0B; border-radius:12px; padding:11px; margin-top:10px; box-shadow:0 8px 20px rgba(245,158,11,0.16); animation:modalPopIn 0.36s var(--bounce) forwards;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:0.84rem; font-weight:800; color:#92400E;">🔁 আগে অ্যাডভান্স করেছি — টাকা ও Transaction ID:</span>
+                <button type="button" onclick="toggleOpPrevPopupBox()" style="background:none; border:none; color:#92400E; font-weight:800; cursor:pointer; font-size:0.95rem;">&times;</button>
+              </div>
+              <div class="form-row-2" style="gap:10px; margin-bottom:0;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="opPrevAmt" style="font-size:0.8rem; color:#78350F;">আগে অ্যাডভান্স করেছি (টাকা)</label>
+                  <input type="number" id="opPrevAmt" min="0" value="${window.opPrevSavedAmt ?? ''}" placeholder="যেমন: 500" oninput="onOpPrevAmtChange(this.value)">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="opPrevTrx" style="font-size:0.8rem; color:#78350F;">আগের Transaction ID</label>
+                  <input type="text" id="opPrevTrx" value="${prevTrx.replace(/"/g, '&quot;')}" placeholder="আগের TrxID লিখুন" oninput="onOpPrevTrxChange(this.value)">
+                </div>
+              </div>
+            </div>
+
+            <!-- "এখন পেমেন্ট করুন" ক্লিক করলে নিচে আলাদা দুইটা বক্স: টাকা ও ট্রানজেকশন আইডি -->
+            <div id="opPayNowAnimBox" style="display:${window.opPayNowExpanded ? 'block' : 'none'}; background:#ECFDF5; border:2px solid #10B981; border-radius:12px; padding:11px; margin-top:10px; box-shadow:0 8px 20px rgba(16,185,129,0.16); animation:modalPopIn 0.36s var(--bounce) forwards;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:0.84rem; font-weight:800; color:#065F46;">✅ এখন পেমেন্ট করুন — টাকা ও Transaction ID:</span>
+                <button type="button" onclick="toggleOpPayNowPopupBox()" style="background:none; border:none; color:#065F46; font-weight:800; cursor:pointer; font-size:0.95rem;">&times;</button>
+              </div>
+              <div class="form-row-2" style="gap:10px; margin-bottom:0;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="opCustomPayInput" style="font-size:0.8rem; color:#065F46;">এখন পেমেন্ট করুন (টাকা) *</label>
+                  <input type="number" id="opCustomPayInput" min="0" max="999999" value="${curPay}" oninput="onOpPayAmountChange(this.value)">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="opTrxId" style="font-size:0.8rem; color:#065F46;">এখনকার Transaction ID *</label>
+                  <input type="text" id="opTrxId" required value="${curTrx.replace(/"/g, '&quot;')}" placeholder="এখনকার TrxID বা শেষ ৪ ডিজিট" oninput="onOpCurTrxChange(this.value)">
+                </div>
+              </div>
+              <small style="color:#065F46; font-weight:700; display:block; margin-top:6px;">(${pct}% পরিশোধিত • আগে অ্যাডভান্স + এখনকার পেমেন্ট মিলিয়ে টোটাল ইনভয়েস হবে)</small>
+            </div>
+          </div>
+
+          ${hasSecondBoxActive ? `<div class="bill-row" style="color:#065F46; font-weight:800; margin-top:10px;"><span>🔁 আগে অ্যাডভান্স (${prevAmt}৳) + এখন পেমেন্ট (${curPay}৳):</span><span>${combinedPaid}৳</span></div>` : ''}
+          ${extraCharge > 0 ? `<div class="bill-row" style="color:#C2410C; font-weight:800;"><span>➕ অতিরিক্ত চার্জ (প্যাকেজের বাইরে অতিরিক্ত যুক্ত):</span><span>+${extraCharge}৳</span></div>` : ''}
+          <div class="due-highlight">
+            <span>⏳ বাকি থাকবে (Due):</span>
+            <span>${dueAmount}৳</span>
+          </div>
+        `;
+      }
+
+      const subBtn = document.getElementById("opSubmitBtn");
+      if (subBtn && !subBtn.disabled) {
+        subBtn.innerText = `✅ অর্ডার কনফার্ম করুন (${combinedPaid}৳ পেইড / ${grandTotal}৳ মোট) ও ইনভয়েস তৈরি করুন`;
+      }
+
+      return { label, pkgPrice, boostEnabled, boostDollars, boostCost, extraCharge, discount, baseTotal, grandTotal, curPay, prevAmt, prevTrx, combinedPaid, dueAmount, hasPrev: hasSecondBoxActive };
+    }
+
+async function submitOrderPopupForm(e) {
+      e.preventDefault();
+      const info = updateOrderPopupCalc();
+      const btn = document.getElementById("opSubmitBtn");
+      btn.disabled = true;
+      btn.innerText = "অর্ডার ও পেমেন্ট পাঠানো হচ্ছে...";
+
+      const chosenPayId = document.getElementById("opPayMethodSelect")?.value || selectedPayId;
+      selectPaymentMethodById(chosenPayId, false);
+      const payObj = siteSettings.paymentMethods.find(m => m.id === chosenPayId) || siteSettings.paymentMethods[0];
+
+      const rawNote = (document.getElementById("opNote")?.value || "").trim();
+      const noteParts = [];
+      if (rawNote) noteParts.push(rawNote);
+      if (info.extraCharge > 0) noteParts.push(`অতিরিক্ত চার্জ: +${info.extraCharge}৳ (প্যাকেজের বাইরে অতিরিক্ত পেমেন্ট)`);
+      if (info.hasPrev) noteParts.push(`২য় কিস্তি/অ্যাডজাস্টমেন্ট | আগের TrxID: ${info.prevTrx || 'N/A'} (আগের পেইড: ${info.prevAmt}৳ + বর্তমান: ${info.curPay}৳ = মোট পেইড: ${info.combinedPaid}৳)`);
+
+      const orderData = {
+        id: "CA-" + Math.floor(10000 + Math.random() * 90000),
+        timestamp: Date.now(),
+        name: document.getElementById("opCustName").value.trim(),
+        phone: document.getElementById("opCustPhone").value.trim(),
+        pkgName: info.label,
+        pkgPrice: info.pkgPrice,
+        boostText: info.boostEnabled ? `$${info.boostDollars} (${info.boostCost}৳)` : "নেই",
+        boostCost: info.boostCost,
+        extraChargeCost: info.extraCharge,
+        extraChargeReason: info.extraCharge > 0 ? "প্যাকেজের বাইরে অতিরিক্ত পেমেন্ট" : "",
+        discount: info.discount,
+        grandTotal: info.grandTotal,
+        paidAmount: info.combinedPaid,
+        dueAmount: info.dueAmount,
+        methodId: payObj.id,
+        methodName: payObj.name,
+        methodNumber: payObj.number,
+        methodLogo: payObj.logo,
+        methodColor: payObj.themeColor || "#0B1D36",
+        trxId: document.getElementById("opTrxId").value.trim(),
+        prevTrxId: info.hasPrev ? info.prevTrx : "",
+        prevPaidAmount: info.hasPrev ? info.prevAmt : 0,
+        currentInstallmentPaid: info.curPay,
+        isSecondInstallment: info.hasPrev,
+        note: noteParts.join(" | "),
+        approved: false,
+        status: `Pending (${info.combinedPaid}৳ পেমেন্ট — যাচাই ও অনুমোদন অপেক্ষমান)`,
+        deliveryLink: "",
+        date: new Date().toLocaleDateString("bn-BD"),
+        createdAt: new Date().toLocaleTimeString("bn-BD")
+      };
+
+      try {
+        await saveSingleOrderToFirebase(orderData, { strict: true });
+      } catch (err) {
+        alert("অর্ডার ডাটাবেসে সেভ করতে সমস্যা হয়েছে: " + (err.message || "ইন্টারনেট বা Firebase Rules চেক করুন।"));
+        btn.disabled = false;
+        btn.innerText = `✅ ${info.curPay}৳ পেমেন্ট করে অর্ডার কনফার্ম করুন`;
+        return;
+      }
+
+      localStorage.setItem("coreads_last_order_id", orderData.id);
+      localStorage.setItem("coreads_last_order_phone", orderData.phone);
+      const orders = mergeOrdersSafely([orderData], getLocalOrders());
+      saveLocalOrders(orders);
+      cachedAdminOrders = orders;
+      if (liveChannel) liveChannel.postMessage({ orders, latestOrder: orderData });
+
+      closeModal("orderPopupModal");
+
+      document.getElementById("invoiceContent").innerHTML = `
+        <div class="invoice-box" style="border-color:#F59E0B;">
+          <div class="inv-header" style="border-bottom-color:#F59E0B;">
+            <div class="inv-brand">
+              <img src="${siteSettings.logoData || DEFAULT_LOGO_DATA}" alt="${siteSettings.brandName} Logo">
+              <div>
+                <h2 style="color:var(--navy); font-family:'Plus Jakarta Sans',sans-serif; line-height:1.1; font-size:1.25rem;">${siteSettings.brandName}</h2>
+                <p style="font-size:0.78rem; color:var(--orange); font-weight:700;">${siteSettings.brandSub.toUpperCase()}</p>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <span class="status-pill-pending">⏳ PENDING APPROVAL</span>
+              <p style="margin-top:5px; font-size:0.9rem;"><strong>Order ID:</strong> ${orderData.id}</p>
+            </div>
+          </div>
+          <div style="background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:12px; padding:16px; text-align:center;">
+            <h3 style="color:#92400E; margin-bottom:8px;">⏳ আপনার অর্ডার (${orderData.paidAmount}৳) Pending অবস্থায় আছে</h3>
+            <p style="color:#334155; font-size:0.94rem; margin-bottom:10px;">
+              আপনার পেমেন্ট ও অর্ডার রিসিভ হয়েছে। অ্যাডমিন অ্যাপ্রুভ করলেই আপনার অফিশিয়াল ইনভয়েস চলে আসবে।
+            </p>
+            <p style="font-size:0.86rem; color:var(--navy);">
+              <strong>কাস্টমার:</strong> ${orderData.name} (${orderData.phone}) &nbsp;|&nbsp; <strong>মোট বিল:</strong> ${orderData.grandTotal}৳ &nbsp;|&nbsp; <strong>পেইড:</strong> ${orderData.paidAmount}৳ &nbsp;|&nbsp; <strong>বাকি:</strong> ${orderData.dueAmount}৳
+            </p>
+          </div>
+        </div>
+      `;
+      document.getElementById("sendInvWhatsAppBtn").href = buildWhatsAppInvoiceUrl(orderData);
+      openModal("invoiceModal");
+      pollCustomerOrderLive(false);
+      if (customerOrderPoller) clearInterval(customerOrderPoller);
+      customerOrderPoller = setInterval(() => pollCustomerOrderLive(false), 3000);
+      showToastBadge(`অর্ডার (${orderData.id}) সফলভাবে পাঠানো হয়েছে!`);
+
+      e.target.reset();
+      window.opCustomPayValue = null;
+      window.opPrevExpanded = false;
+      window.opPrevSavedAmt = "";
+      window.opPrevSavedTrx = "";
+      window.opCurSavedTrx = "";
+      window.opPayNowExpanded = true;
+      window.opCurSavedTrx = "";
+      window.opPayNowExpanded = true;
+      btn.disabled = false;
+      btn.innerText = "✅ পেমেন্ট সম্পন্ন করে অর্ডার কনফার্ম করুন";
+    }
+  </script>
